@@ -293,6 +293,9 @@ skills:
       date: "2026-05-11T08:40:11Z"
       commit: "1211b6b40becb684eaf29b0f30a650a8a9b222a5"
     series: product-planning
+    frozen:
+      reason: "upstream retired the skill after a no-gain eval (garrytan/gstack#4110, GST-1717)"
+      since: "2026-11-06"
   - name: gstack-openclaw-retro
     upstream:
       owner: garrytan
