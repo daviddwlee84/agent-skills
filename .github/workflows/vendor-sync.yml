@@ -44,7 +44,7 @@ jobs:
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       # Pinned to the version used locally. sync-vendor.sh rewrites vendor.yaml
       # with `yq -i`, and a different yq major/minor can reflow unrelated lines
