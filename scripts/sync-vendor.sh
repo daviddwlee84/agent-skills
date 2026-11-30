@@ -25,7 +25,7 @@ Options:
 Arguments:
   SKILL_NAME  Optional: sync only the named skill (default: sync all)
 
-Entries with a top-level `frozen:` block in vendor.yaml are skipped (the
+Entries with a top-level \`frozen:\` block in vendor.yaml are skipped (the
 vendored copy is kept as-is). Use this when an upstream skill is deleted or
 renamed away but you want to keep shipping the last-synced version.
 
