@@ -313,3 +313,33 @@ class TestInitWorktree(Fixture):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class JustfileSnippetArgs(unittest.TestCase):
+    """`sub-*` recipes must forward arguments verbatim (a quoted `--reason "a b"`)."""
+
+    SNIPPET = Path(__file__).resolve().parent.parent / "assets" / "justfile.snippet"
+
+    def test_variadic_recipes_forward_positional_args(self) -> None:
+        lines = self.SNIPPET.read_text().splitlines()
+        self.assertNotIn("{{args}}", self.SNIPPET.read_text())
+        for i, line in enumerate(lines):
+            if line.startswith("sub-") and " *args:" in line:
+                self.assertEqual(lines[i - 1], "[positional-arguments]", line)
+                self.assertTrue(lines[i + 1].rstrip().endswith('"$@"'), line)
+
+    @unittest.skipUnless(shutil.which("just"), "just not installed")
+    def test_quoted_argument_survives_just(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "justfile").write_text(self.SNIPPET.read_text())
+            fake = root / "fake.py"
+            fake.write_text("import json, sys\nprint(json.dumps(sys.argv[1:]))\n")
+            env = dict(os.environ, SUPERPROJECT_CLI=str(fake))
+            p = subprocess.run(["just", "sub-bump", "child", "--reason", "two words"],
+                               cwd=root, capture_output=True, text=True, env=env)
+            if p.returncode != 0 and "uv" in p.stderr and shutil.which("uv") is None:
+                self.skipTest("uv not installed")
+            self.assertEqual(p.returncode, 0, p.stderr)
+            self.assertEqual(json.loads(p.stdout.strip().splitlines()[-1]),
+                             ["bump", "child", "--reason", "two words"])
