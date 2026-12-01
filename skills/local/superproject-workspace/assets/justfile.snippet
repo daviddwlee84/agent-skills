@@ -11,48 +11,59 @@ _sp_remote := "https://raw.githubusercontent.com/daviddwlee84/agent-skills/" + e
 _sp := env("SUPERPROJECT_CLI", if path_exists(_sp_vendored) == "true" { _sp_vendored } else if path_exists(_sp_project) == "true" { _sp_project } else if path_exists(_sp_global) == "true" { _sp_global } else { _sp_remote })
 
 # Policy, lag and drift for every child (add --fetch for current numbers).
+[positional-arguments]
 sub-status *args:
-    uv run --script "{{_sp}}" status {{args}}
+    uv run --script "{{_sp}}" status "$@"
 
 # Add a child: sub-add <url> [path] [--pointer] [--policy track|pin|lazy] [--role "..."]
+[positional-arguments]
 sub-add *args:
-    uv run --script "{{_sp}}" add {{args}}
+    uv run --script "{{_sp}}" add "$@"
 
 # Initialize children; lazy and pointer ones only when named, by --tier, or with --all.
+[positional-arguments]
 sub-init *args:
-    uv run --script "{{_sp}}" init {{args}}
+    uv run --script "{{_sp}}" init "$@"
 
 # Fast-forward track children to origin/<branch> (checkouts only).
+[positional-arguments]
 sub-pull *args:
-    uv run --script "{{_sp}}" pull {{args}}
+    uv run --script "{{_sp}}" pull "$@"
 
 # Record children's HEADs as gitlinks after preflight (add --commit).
+[positional-arguments]
 sub-bump *args:
-    uv run --script "{{_sp}}" bump {{args}}
+    uv run --script "{{_sp}}" bump "$@"
 
 # Verify staged gitlinks are pushed and reachable.
+[positional-arguments]
 sub-preflight *args:
-    uv run --script "{{_sp}}" preflight {{args}}
+    uv run --script "{{_sp}}" preflight "$@"
 
 # Child worktrees: sub-wt add <child> <branch> | list | remove <child> <branch>
+[positional-arguments]
 sub-wt *args:
-    uv run --script "{{_sp}}" worktree {{args}}
+    uv run --script "{{_sp}}" worktree "$@"
 
 # One task across children: sub-task open <task> <child>... | list [task] | close <task> [--delete-branch]
+[positional-arguments]
 sub-task *args:
-    uv run --script "{{_sp}}" task {{args}}
+    uv run --script "{{_sp}}" task "$@"
 
 # Severed worktrees and stale submodule state: start with --dry-run.
+[positional-arguments]
 sub-repair *args:
-    uv run --script "{{_sp}}" repair {{args}}
+    uv run --script "{{_sp}}" repair "$@"
 
 # Read-only health report (also flags stale managed blocks).
+[positional-arguments]
 sub-audit *args:
-    uv run --script "{{_sp}}" audit {{args}}
+    uv run --script "{{_sp}}" audit "$@"
 
 # Re-apply managed blocks from the current CLI version (idempotent).
+[positional-arguments]
 sub-adopt *args:
-    uv run --script "{{_sp}}" adopt {{args}}
+    uv run --script "{{_sp}}" adopt "$@"
 
 # Which CLI file the recipes resolve to.
 sub-which:
