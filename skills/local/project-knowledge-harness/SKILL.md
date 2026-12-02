@@ -1,6 +1,6 @@
 ---
 name: project-knowledge-harness
-description: Set up a structured project memory for any software project — TODO.md as priority/effort-tagged index of future work, backlog/ for resume-friendly research/design notes on P? items, and pitfalls/ as a symptom-grep-able knowledge base of past traps. Use when a user wants somewhere to record "maybe later" ideas, freeze troubleshooting state, capture trade-off analysis, or stop re-debugging the same problem.
+description: Set up file-based, offline project memory for a local-first or solo software project — TODO.md as priority/effort-tagged index of future work, backlog/ for resume-friendly investigation notes on P? items, and pitfalls/ as a symptom-grep-able knowledge base of past traps. Use when a user wants somewhere in the repo to record "maybe later" ideas, freeze troubleshooting state, capture trade-off analysis, or stop re-debugging the same problem. For a backlog shared across contributors or machines, prefer forge-native-dev (Issues); backlog/ and pitfalls/ still apply there.
 ---
 
 # project-knowledge-harness
@@ -36,6 +36,14 @@ Do NOT use this skill for active sprint planning (use issue trackers, or
 td for in-flight agent work — see "Optional: td integration" below),
 ephemeral agent scratchpads (use `.claude/plans/`), or current feature
 documentation (use `docs/`).
+
+**`TODO.md` or Issues?** `TODO.md` suits a project worked on by one person,
+mostly on one machine, or one that must carry its whole context offline. When
+several people or machines share the backlog, or work is reviewed through PRs,
+use hosted Issues instead (the `forge-native-dev` skill) and leave `TODO.md`
+out or as a `## Done` record only. `backlog/` investigation notes and
+`pitfalls/` are worth keeping in either setup. Never run both as active
+backlogs for the same items.
 
 ## How to apply this skill (default workflow)
 

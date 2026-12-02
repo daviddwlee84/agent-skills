@@ -19,7 +19,11 @@ future-you time.** Be specific:
 - Benchmark numbers
 - Error messages copy-pasted in full (not paraphrased)
 
-## Options considered
+## Options considered (optional)
+
+Only options you actually looked into, with what you found. An option nobody
+tried is a guess: leave it out, or mark it "not investigated". Whoever picks
+this up later will read this table as evidence.
 
 | Option | Pros | Cons |
 |---|---|---|
@@ -36,6 +40,9 @@ Why this is still on the backlog. One of:
 - Effort estimate exceeds current budget
 
 ## Decision (if any)
+
+Record a decision that was made and is in force, not a plan for how to build
+it later. The implementation design is settled when the work starts.
 
 `2026-04 deferred — waiting for X release` or
 `2026-04 chose option B because …`

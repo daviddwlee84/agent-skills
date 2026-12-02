@@ -45,7 +45,11 @@ similar purpose:
 
 ### Design discussions in issues
 
-Create a dedicated issue for design discussion:
+GitLab has no Discussions, so an open design question that needs shared input
+gets a dedicated issue labelled `discussion`. This is the one place options
+belong in an issue body: the issue *is* the question. An ordinary work issue
+still follows [`issue-content.md`](issue-content.md) and carries no proposed
+design.
 
 ```bash
 bash scripts/forge-issue.sh create \

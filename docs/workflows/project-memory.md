@@ -7,6 +7,13 @@ and [`pitfalls/`](https://github.com/daviddwlee84/agent-skills/tree/main/pitfall
 directories. The same workflow applies to any project that has run
 [`project-knowledge-harness`'s `init.sh`](../skills/project-knowledge-harness.md).
 
+!!! note "Local-first workflow"
+    This is the file-based workflow for a project whose backlog lives in
+    `TODO.md`. This repo itself now tracks active work in GitHub Issues (see
+    [`forge-native-dev`](../skills/forge-native-dev.md)); its `TODO.md` holds
+    only the `## Done` record. The `backlog/` and `pitfalls/` sections below
+    apply either way.
+
 ## Three ways to add a TODO
 
 | Method | Best for | Validation |

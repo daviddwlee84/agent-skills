@@ -152,28 +152,29 @@ marketplace names, and the `marketplace.json` vs `plugin.json` distinction.
 
 ## Repo memory
 
-This repo dogfoods `project-knowledge-harness` on itself:
+The shared backlog lives in
+[GitHub Issues](https://github.com/daviddwlee84/agent-skills/issues), following
+the `forge-native-dev` skill. Small fixes and same-session experiments go
+straight to a diff or PR without a ticket. In the repo:
 
-- [`TODO.md`](TODO.md) — priority/effort-tagged backlog.
-- [`backlog/`](backlog/) — research notes for `P?` items (when populated).
-- [`backlog/inbox.md`](backlog/) — quick-capture inbox; sweep into `TODO.md` later.
-- [`pitfalls/`](pitfalls/) — symptom-grep-able knowledge base of past traps (when populated).
+- [`backlog/`](backlog/) — investigation notes linked from issues.
+- [`pitfalls/`](pitfalls/) — symptom-grep-able knowledge base of past traps.
+- [`TODO.md`](TODO.md) — historical `## Done` record only; it has no active
+  lanes since the backlog moved to Issues.
 
 ```bash
-# Validate TODO.md and render kanban-style board
+# Issues assigned to you, and the issue/branch/PR dashboard
+bash skills/local/forge-native-dev/scripts/forge-issue.sh list --assignee @me
+bash skills/local/forge-native-dev/scripts/forge-status.sh
+
+# Validate TODO.md's format (still a publish gate)
 make kanban
-
-# Quick add structured TODO entry
-./scripts/add-todo.sh --priority P3 --effort M --title "..." --description "..."
-
-# Move an active TODO to ## Done in same commit as the implementation
-./scripts/promote-todo.sh --title "<substring>" --summary "<shipped summary>"
-
-# Triage backlog/inbox.md interactively
-./scripts/sweep-inbox.sh
 ```
 
-Full workflow: [Project memory](https://daviddwlee84.github.io/agent-skills/workflows/project-memory/).
+The `project-knowledge-harness` scripts (`add-todo.sh`, `promote-todo.sh`,
+`sweep-inbox.sh`) remain in `scripts/` as the skill's own tooling. Its
+local-first workflow is described in
+[Project memory](https://daviddwlee84.github.io/agent-skills/workflows/project-memory/).
 
 ## Vendor system
 

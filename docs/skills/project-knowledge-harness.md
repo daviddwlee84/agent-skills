@@ -186,10 +186,14 @@ See the workflow above. Notable flags:
 
 ## How this repo uses the skill on itself
 
-The repo's own [`TODO.md`](https://github.com/daviddwlee84/agent-skills/blob/main/TODO.md),
-[`backlog/`](https://github.com/daviddwlee84/agent-skills/tree/main/backlog) (when populated),
-[`pitfalls/`](https://github.com/daviddwlee84/agent-skills/tree/main/pitfalls) (when populated),
-and [`scripts/`](https://github.com/daviddwlee84/agent-skills/tree/main/scripts) `todo-kanban.sh` /
-`promote-todo.sh` are a live example of the harness applied to a real
-project. The [`make kanban`](https://github.com/daviddwlee84/agent-skills/blob/main/Makefile)
+This repo started on the full harness and has since moved its active backlog
+to GitHub Issues (see [`forge-native-dev`](forge-native-dev.md)), because the
+work is spread over several machines and goes through PRs. What it still uses:
+[`backlog/`](https://github.com/daviddwlee84/agent-skills/tree/main/backlog) for
+investigation notes,
+[`pitfalls/`](https://github.com/daviddwlee84/agent-skills/tree/main/pitfalls),
+and [`TODO.md`](https://github.com/daviddwlee84/agent-skills/blob/main/TODO.md)
+as a `## Done` record with no active lanes. The
+[`scripts/`](https://github.com/daviddwlee84/agent-skills/tree/main/scripts) `todo-kanban.sh` /
+`promote-todo.sh` remain as the skill's tooling. The [`make kanban`](https://github.com/daviddwlee84/agent-skills/blob/main/Makefile)
 target wraps the validator/renderer.

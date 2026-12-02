@@ -23,8 +23,13 @@ What actually happened. Include error messages verbatim.
 - Browser/Runtime: [e.g., Chrome 120, Node 22]
 - Version: [e.g., v1.2.3]
 
+## Done when
+
+The observable result that means this is fixed.
+
 ## Additional Context
 
-Screenshots, logs, or any other context.
+Screenshots, logs, or any other context. Do not state a root cause you have
+not verified; if you have a guess, mark it as a guess.
 
 /label ~"type/bug"
