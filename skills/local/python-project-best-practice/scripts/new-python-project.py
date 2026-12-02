@@ -397,7 +397,6 @@ def main(args: Args) -> None:
     ]
     if args.profile != "minimal":
         next_steps.append("just docs-sync   # populate the CLI block in AGENTS.md")
-    next_steps.append("npx skills@latest add daviddwlee84/agent-skills/skills")
 
     summary = {
         "project": slug,

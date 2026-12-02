@@ -152,13 +152,15 @@ just check         # fmt + lint + types + tests + docs-drift
 that is a bug in this skill's template — fix the template, not the generated
 copy.
 
-### 4. Offer the companion skills
+### 4. Mention the companion skills — do not install them
 
-Print the install line and let the user choose:
-
-```bash
-npx skills@latest add daviddwlee84/agent-skills/skills
-```
+Tell the user which skills from `recommended_skills[]` would help and why
+(table in [`references/agent-interface.md`](references/agent-interface.md)).
+Installing a skill adds instructions that later agents will follow, so it is
+the user's call: skip any that already resolve under `.agents/skills/` or
+`.claude/skills/`, and never run an installer unless the user asks for it.
+If they do, name the skills explicitly (`npx skills add <source> --skill <name>`)
+rather than installing a whole collection.
 
 Do not vendor copies into the new repo — copies have no update path.
 

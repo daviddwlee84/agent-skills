@@ -90,12 +90,15 @@ Two details that make it deterministic: force `NO_COLOR=1` and a fixed
 
 ## Recommended companion skills
 
-Print these in the scaffolder's `next_steps[]` and list them in AGENTS.md.
-Do not vendor copies into the project — copies go stale and there is no update
-path. One install line covers all of them:
+The scaffolder returns these in `recommended_skills[]` and lists them in
+AGENTS.md. They are suggestions, not setup steps: a skill adds instructions
+every later agent session follows, so installing one is the user's decision,
+and `next_steps[]` deliberately contains no installer. Do not vendor copies
+into the project — copies go stale and there is no update path. When the user
+does want one, install it by name:
 
 ```bash
-npx skills@latest add daviddwlee84/agent-skills/skills
+npx skills@latest add daviddwlee84/agent-skills/skills --skill <name>
 ```
 
 | Always | Why |
