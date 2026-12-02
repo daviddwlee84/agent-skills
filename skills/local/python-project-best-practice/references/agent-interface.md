@@ -87,30 +87,3 @@ someone has to remember.
 
 Two details that make it deterministic: force `NO_COLOR=1` and a fixed
 `COLUMNS`, or the block churns depending on whose terminal ran it.
-
-## Recommended companion skills
-
-The scaffolder returns these in `recommended_skills[]` and lists them in
-AGENTS.md. They are suggestions, not setup steps: a skill adds instructions
-every later agent session follows, so installing one is the user's decision,
-and `next_steps[]` deliberately contains no installer. Do not vendor copies
-into the project — copies go stale and there is no update path. When the user
-does want one, install it by name:
-
-```bash
-npx skills@latest add daviddwlee84/agent-skills/skills --skill <name>
-```
-
-| Always | Why |
-|---|---|
-| `project-knowledge-harness` | `TODO.md` / `backlog/` / `pitfalls/` so deferred work and past traps survive the session |
-| `agent-history-hygiene` | commit agent transcripts and plans with the diff, without leaking `.env` |
-| `mkdocs-site-bootstrap` | GitHub Pages docs for humans, `llms.txt` for agents |
-| `verifiable-surfaces` | the `--help` / `--dry-run` / exit-code discipline this layout assumes |
-| `git-workflow` | Conventional Commits and AI-provenance trailers |
-
-| By project type | |
-|---|---|
-| ML | `mlflow-tracking`, `dvc-ml-workflow`, `experiment-knowledge-harness`, `marimo-batch-mlflow` |
-| HTTP service | `fastapi-ai-patterns`, `fastapi-ai-scaffold` |
-| Library for others | `cli-release-distribution` (its Python section is `uv tool install` / PyPI) |

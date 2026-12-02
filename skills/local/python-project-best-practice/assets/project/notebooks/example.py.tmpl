@@ -11,8 +11,8 @@ The single idiom that makes this work is branching on
 `mo.app_meta().mode == "script"` exactly once, then letting every cell below
 consume `params` without caring where it came from.
 
-For the full pattern - sweeps, MLflow tracking, live training charts, HF Jobs
-launching - use the `marimo-batch-mlflow` skill.
+Sweeps, experiment tracking and remote launching build on the same idiom:
+keep them in the package, and keep this notebook a thin entry point.
 """
 
 import marimo
