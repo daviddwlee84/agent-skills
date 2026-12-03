@@ -241,3 +241,9 @@ npm-debug.log*
 
 .worktrees/
 /.playwright-cli
+# BEGIN dev agent-history
+/.specstory/history
+/.specstory/references
+/.claude/plans
+/.cursor/plans
+# END dev agent-history
