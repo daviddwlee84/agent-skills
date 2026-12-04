@@ -1,0 +1,40 @@
+// Element kinds, deployment kinds and tags shared by every view.
+// Evidence / status tags follow skills/local/living-architecture/references/evidence-and-status.md.
+specification {
+  element actor {
+    style {
+      shape person
+      color green
+    }
+  }
+  element system
+  element external {
+    style {
+      color muted
+    }
+  }
+  element container
+  element component
+  element artifact {
+    style {
+      shape document
+    }
+  }
+  element workflow {
+    style {
+      shape rectangle
+      color amber
+    }
+  }
+
+  deploymentNode environment
+  deploymentNode node
+
+  // implementation status
+  tag proposed
+  tag implemented
+  // evidence status
+  tag declared
+  tag inferred
+  tag unverified
+}

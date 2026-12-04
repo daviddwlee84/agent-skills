@@ -185,7 +185,8 @@ marketplace names. Path format is `./local/<name>`, `./owned/<name>`, or
 `name` — the `plugins[]` / `skills[]` array order is ignored. To pin a
 frequently-used group to the top, prefix its `name` with two digits: this
 repo pins `01-project-memory`, `02-skill-authoring`, `03-infra-and-docs`,
-`04-ml-workflow`, `05-notebooks`; the rest stay alphabetical. **These
+`04-ml-workflow`, `05-notebooks`, `06-python-project`,
+`07-workspace-architecture`; the rest stay alphabetical. **These
 `NN-` prefixes are deliberate — don't strip them.** Full mechanism +
 within-group caveat in
 [`docs/reference/npx-skills-metadata.md`](docs/reference/npx-skills-metadata.md).

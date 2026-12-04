@@ -10,6 +10,7 @@ on:
       - 'uv.lock'
       - 'scripts/build-docs-site.py'
       - '.github/workflows/docs.yml'
+      - 'architecture/**'
   workflow_dispatch:
 
 permissions:
@@ -38,6 +39,14 @@ jobs:
       - run: uv sync --extra docs
 
       - run: uv run python scripts/build-docs-site.py
+
+      # LikeC4 viewer for architecture/, served at /agent-skills/architecture/.
+      # likec4@1.61.1 requires Node >= 22.23.3.
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - run: make architecture-build
 
       - uses: actions/upload-pages-artifact@v5
         with:

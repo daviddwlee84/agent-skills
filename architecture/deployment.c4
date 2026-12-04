@@ -1,0 +1,15 @@
+deployment {
+  environment prod 'Public' {
+    node actions 'GitHub Actions' {
+      instanceOf repo.gates.ci
+      instanceOf repo.sync.syncJob
+      instanceOf repo.docs.docsJob
+      instanceOf repo.docs.archJob
+    }
+    node pages 'GitHub Pages' {
+      description 'daviddwlee84.github.io/agent-skills (+ /architecture/)'
+      instanceOf repo.docs.pages
+      instanceOf repo.docs.archModel
+    }
+  }
+}

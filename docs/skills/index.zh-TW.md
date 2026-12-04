@@ -38,6 +38,7 @@
 | [`agent-history-hygiene`](agent-history-hygiene.md) | 把 transcript/plan 與功能 diff 一起 commit、從 staged artifact 產生 harness/model provenance、初始化 secret scanning，並提供 rotate-first 洩漏處理 | [docs](agent-history-hygiene.md) |
 | [`git-workflow`](git-workflow.md) | 隨規模調整的 Git 工作流：英文 Conventional Commits、跨 harness AI provenance、線性歷史、worktree、SemVer 與 commit 驗證 | [docs](git-workflow.md) |
 | [`forge-native-dev`](forge-native-dev.md) | 大小適中的 GitHub/GitLab 工作流：開 ticket 前先過 scope gate、issue body 只寫事實、issue 對應的 worktree、PR review 關卡、merge 後清理 | [docs](forge-native-dev.md) |
+| [`living-architecture`](living-architecture.md) | 在 code 旁維護可導覽、有證據錨點的 LikeC4 架構模型：一份模型多個 view、靜態 viewer、Mermaid README、給 agent 的 JSON/MCP、規劃變更 diff，以及確定性的錨點/漂移 audit；適用任何單一或多 repo 系統 | [docs](living-architecture.md) |
 | [`superproject-workspace`](superproject-workspace.md) | 建立並維護多 repo 工作區：git submodule superproject（建議；每個子 repo 的 track/pin/lazy policy、落後與偏移狀態、preflight 後收斂成單一 commit 的 bump、排程 bump PR）或只用 pointer 的 home repo；`new`/`add`、子 repo 與跨 repo 任務 worktree、修復孤兒 worktree 的 `repair`、repo map、audit/adopt | [docs](superproject-workspace.md) |
 | [`pueue-job-queue`](pueue-job-queue.md) | 驅動 Nukesor/pueue 做佇列 (queued) / 平行 / 排程的 shell job；submit-one + DAG submitter + JSON-summary waiter；對應 pueue 4.0.2 schema | [docs](pueue-job-queue.md) |
 | [`slurm-hpc`](slurm-hpc.md) | 可攜的 Slurm 知識 —— sbatch 骨架、資源請求、job 串接（`--dependency=afterok` 與 DependencyNeverSatisfied 陷阱），以及什麼才真的圍得住 GPU VRAM（shard vs MPS vs MIG） | [docs](slurm-hpc.md) |

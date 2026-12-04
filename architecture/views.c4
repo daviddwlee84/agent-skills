@@ -1,0 +1,82 @@
+views {
+  style element.tag = #inferred {
+    border dashed
+    opacity 60%
+  }
+
+  view index {
+    title 'Overview'
+    description 'Who uses the repo and which external systems it touches'
+    include *
+    autoLayout TopBottom
+  }
+
+  view repoInside of repo {
+    title 'Inside the repo'
+    description 'Containers of the repo and how they depend on each other (install side: see Consumer installs skills)'
+    include *
+    exclude consumer, skillsCli, nativeMp
+    include * -> * where tag is #inferred with {
+      line dotted
+      color muted
+    }
+    autoLayout TopBottom
+  }
+
+  view skillsView of repo.skills {
+    title 'Skills collection'
+    description 'Where skills live and how they are grouped for install'
+    include *
+    autoLayout TopBottom
+  }
+
+  view syncView of repo.sync {
+    title 'Upstream sync'
+    description 'Upstream copies: manifest, script, scheduled job'
+    include *
+    autoLayout LeftRight
+  }
+
+  view gatesView of repo.gates {
+    title 'Publish gates'
+    description 'Checks that must pass before skills ship'
+    include *
+    autoLayout LeftRight
+  }
+
+  view docsView of repo.docs {
+    title 'Docs site'
+    description 'MkDocs site and this architecture viewer'
+    include *
+    autoLayout LeftRight
+  }
+
+  dynamic view weeklySync {
+    title 'Weekly vendor sync'
+    description 'Monday 03:00 UTC: refresh vendored copies through a reviewed PR, never a direct push to main'
+    repo.sync.syncJob -> repo.sync.syncScript 'make sync'
+    repo.sync.syncScript -> repo.sync.manifest 'read sources'
+    repo.sync.syncScript -> upstream 'download trees'
+    repo.sync.syncScript -> repo.skills.vendor 'replace copies'
+    repo.sync.syncScript -> repo.sync.manifest 'record last_sync SHA'
+    repo.sync.syncJob -> repo.gates 'run publish gates'
+    repo.sync.syncJob -> github 'open / update chore/vendor-sync PR'
+    maintainer -> github 'review and squash-merge'
+  }
+
+  dynamic view installFlow {
+    title 'Consumer installs skills'
+    description 'Two install routes: npx skills picker or a native marketplace plugin'
+    consumer -> skillsCli 'npx skills add .../skills'
+    skillsCli -> repo.skills.catalog 'read plugin groups'
+    skillsCli -> repo.skills 'discover SKILL.md (recursive)'
+    consumer -> nativeMp 'or: claude plugin install 07-workspace-architecture@...'
+    nativeMp -> repo.skills.catalog 'resolve plugin'
+  }
+
+  deployment view ciDeploy {
+    title 'Where things run'
+    description 'Hosted jobs and published sites'
+    include prod.**
+  }
+}

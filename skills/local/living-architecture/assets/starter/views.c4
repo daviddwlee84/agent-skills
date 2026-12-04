@@ -1,0 +1,59 @@
+views {
+  // Make weak evidence visible instead of drawing it like fact.
+  style element.tag = #inferred {
+    border dashed
+    opacity 60%
+  }
+  style element.tag = #unknown {
+    border dotted
+    opacity 40%
+  }
+  style element.tag = #proposed {
+    color amber
+    border dashed
+  }
+
+  view index {
+    title 'Overview'
+    description 'Actors, the system and its external dependencies'
+    include *
+  }
+
+  view appInside of app {
+    title 'Inside Example app'
+    include *
+    // relationships with weak evidence: dotted, muted
+    include * -> * where tag is #inferred or tag is #unknown with {
+      line dotted
+      color muted
+    }
+  }
+
+  dynamic view requestFlow {
+    title 'Request flow'
+    description 'One user request end to end'
+    user -> app.web 'opens page'
+    app.web -> app.api 'POST /orders'
+    app.api -> app.db 'insert order'
+    app.api -> app.events 'order.created'
+    app.events -> app.worker 'deliver'
+    app.worker -> payments 'charge'
+  }
+
+  deployment view prod {
+    title 'Production'
+    include prod.**
+  }
+}
+
+deployment {
+  environment prod 'Production' {
+    node cluster 'Container platform' {
+      instanceOf app.api
+      instanceOf app.worker
+    }
+    node managedDb 'Managed database' {
+      instanceOf app.db
+    }
+  }
+}

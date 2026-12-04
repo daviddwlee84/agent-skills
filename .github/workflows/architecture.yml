@@ -1,0 +1,51 @@
+name: Architecture
+
+# This repo's LikeC4 model (architecture/): DSL validation, source-anchor audit
+# (errors fail, stale anchors are only reported) and freshness of the generated
+# Mermaid README. The viewer itself is built and deployed by docs.yml.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'architecture/**'
+      - 'skills/local/living-architecture/**'
+      - 'Makefile'
+      - '.github/workflows/architecture.yml'
+  pull_request:
+    paths:
+      - 'architecture/**'
+      - 'skills/local/living-architecture/**'
+      - 'Makefile'
+      - '.github/workflows/architecture.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: architecture-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  architecture:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0  # the anchor audit compares checked_rev against history
+
+      # likec4@1.61.1 requires Node >= 22.23.3
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - name: Validate model, audit anchors, check generated README
+        run: make architecture-validate
+
+      - name: Report stale anchors (non-blocking)
+        run: |
+          python3 skills/local/living-architecture/scripts/arch_audit.py \
+            --model architecture --fail-on warn \
+            --expect 'skills/*' --expect '.github/workflows/*' \
+            >> "$GITHUB_STEP_SUMMARY" || true

@@ -89,6 +89,9 @@ jobs:
       - name: Test superproject-workspace helpers
         run: make test-superproject-skill
 
+      - name: Test living-architecture helpers
+        run: make test-living-architecture-skill
+
       - name: Test MkDocs bootstrap helpers
         run: make test-mkdocs-skill
 

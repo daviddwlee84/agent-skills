@@ -221,6 +221,8 @@ const sortedSkills = [...skills].sort((a, b) => {
 | `03-infra-and-docs` | `03 Infra And Docs` | 第 3 |
 | `04-ml-workflow` | `04 Ml Workflow` | 第 4 |
 | `05-notebooks` | `05 Notebooks` | 第 5 |
+| `06-python-project` | `06 Python Project` | 第 6 |
+| `07-workspace-architecture` | `07 Workspace Architecture` | 第 7 |
 | *(其餘全部)* | *(kebabToTitle)* | 所有 `NN-` 分組之後，A→Z |
 
 !!! warning "`NN-` 前綴是刻意的，不是 typo"

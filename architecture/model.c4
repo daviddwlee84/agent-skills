@@ -1,0 +1,228 @@
+// The agent-skills repository as a system. Every element carries
+// `metadata { source '<repo-relative path>' }` so that
+// skills/local/living-architecture/scripts/arch_audit.py can check the anchor
+// still exists and has not changed since `checked_rev`.
+model {
+  maintainer = actor 'Maintainer' {
+    description 'Authors local skills, curates vendored ones, reviews sync PRs'
+  }
+  consumer = actor 'Skill consumer' {
+    description 'A person or coding agent installing skills into their own projects'
+  }
+
+  repo = system 'agent-skills repo' {
+    description 'Personal agent-skills collection: authored, owned and vendored skills plus their publish gates'
+    link https://github.com/daviddwlee84/agent-skills 'GitHub'
+    metadata {
+      source '.'
+    }
+
+    skills = container 'Skills collection' {
+      description 'Everything under skills/ that `npx skills add` discovers'
+      metadata {
+        source 'skills'
+      }
+
+      local = component 'Local skills' {
+        description 'Canonical skills authored in this repo'
+        link https://github.com/daviddwlee84/agent-skills/tree/main/skills/local 'skills/local'
+        metadata {
+          source 'skills/local'
+        }
+      }
+      owned = component 'Owned skills' {
+        description 'First-party skills whose canonical source is another repo of the maintainer'
+        link https://github.com/daviddwlee84/agent-skills/tree/main/skills/owned 'skills/owned'
+        metadata {
+          source 'skills/owned'
+        }
+      }
+      vendor = component 'Vendored skills' {
+        description 'Third-party upstream copies; never edited in place'
+        link https://github.com/daviddwlee84/agent-skills/tree/main/skills/vendor 'skills/vendor'
+        metadata {
+          source 'skills/vendor'
+        }
+      }
+      catalog = artifact 'marketplace.json' {
+        description 'Plugin groups shown by the npx skills picker and native marketplaces'
+        link https://github.com/daviddwlee84/agent-skills/blob/main/skills/.claude-plugin/marketplace.json 'manifest'
+        metadata {
+          source 'skills/.claude-plugin/marketplace.json'
+        }
+      }
+    }
+
+    sync = container 'Upstream sync' {
+      description 'Copies owned/vendor skills from upstream and records commit SHAs'
+      metadata {
+        source 'scripts/sync-vendor.sh'
+        checked_rev '835cdc539ea0'
+      }
+
+      manifest = artifact 'vendor.yaml' {
+        description 'Upstream sources, series, frozen / renamed_from, last_sync SHA'
+        metadata {
+          source 'vendor.yaml'
+          checked_rev '835cdc539ea0'
+        }
+      }
+      syncScript = component 'sync-vendor.sh / add-vendor.sh' {
+        technology 'bash, gh, yq'
+        description 'Downloads skill trees through the GitHub trees API'
+        metadata {
+          source 'scripts/sync-vendor.sh'
+          checked_rev '835cdc539ea0'
+        }
+      }
+      syncJob = workflow 'vendor-sync.yml' {
+        technology 'GitHub Actions, weekly'
+        description 'Runs make sync and opens/updates the chore/vendor-sync PR'
+        metadata {
+          source '.github/workflows/vendor-sync.yml'
+          checked_rev '835cdc539ea0'
+        }
+      }
+    }
+
+    gates = container 'Publish gates' {
+      description 'make validate: a broken frontmatter is silently skipped downstream, so gate it here'
+      metadata {
+        source 'Makefile'
+      }
+
+      lintFm = component 'lint-frontmatter.sh' {
+        metadata {
+          source 'scripts/lint-frontmatter.sh'
+          checked_rev '835cdc539ea0'
+        }
+      }
+      validateMp = component 'validate-marketplace.sh' {
+        metadata {
+          source 'scripts/validate-marketplace.sh'
+          checked_rev '835cdc539ea0'
+        }
+      }
+      nativeSmoke = component 'native marketplace smoke' {
+        description 'Claude Code + Codex marketplace add/list/install in isolated state'
+        metadata {
+          source 'scripts/smoke-claude-marketplace.sh'
+          checked_rev '835cdc539ea0'
+        }
+      }
+      ci = workflow 'validate.yml' {
+        technology 'GitHub Actions'
+        metadata {
+          source '.github/workflows/validate.yml'
+        }
+      }
+    }
+
+    docs = container 'Docs site' {
+      description 'Bilingual MkDocs Material site plus this architecture viewer'
+      technology 'MkDocs Material, LikeC4'
+      metadata {
+        source 'docs'
+      }
+
+      pages = artifact 'docs/ pages' {
+        description 'Skills, catalog, workflows, reference (EN + zh-TW)'
+        metadata {
+          source 'docs'
+        }
+      }
+      builder = component 'build-docs-site.py' {
+        description 'Two-pass strict build: i18n HTML + llmstxt'
+        metadata {
+          source 'scripts/build-docs-site.py'
+          checked_rev '835cdc539ea0'
+        }
+      }
+      archModel = artifact 'architecture/*.c4' {
+        description 'This model'
+        metadata {
+          source 'architecture'
+        }
+      }
+      archJob = workflow 'architecture.yml' {
+        technology 'GitHub Actions'
+        description 'Validates this model, audits source anchors, checks the generated README'
+        metadata {
+          source '.github/workflows/architecture.yml'
+        }
+      }
+      docsJob = workflow 'docs.yml' {
+        technology 'GitHub Actions'
+        metadata {
+          source '.github/workflows/docs.yml'
+        }
+      }
+    }
+
+    memory = container 'Project memory' {
+      description 'TODO.md history, backlog/ research, pitfalls/ traps'
+      metadata {
+        source 'pitfalls'
+      }
+    }
+  }
+
+  github = external 'GitHub' {
+    description 'Issues/PRs, Actions, Pages, upstream skill repos'
+  }
+  upstream = external 'Upstream skill repos' {
+    description 'anthropics/skills, vercel-labs, supabase, mattpocock, ... and the maintainer\'s own owned repos'
+  }
+  skillsCli = external 'npx skills CLI' {
+    description 'Discovers SKILL.md files and reads marketplace.json for grouping'
+  }
+  nativeMp = external 'Claude Code / Codex marketplaces' {
+    description 'Install a whole plugin group as one unit'
+  }
+
+  // --- relationships ---
+  maintainer -> repo.skills.local 'authors'
+  maintainer -> repo.sync.manifest 'adds sources with add-vendor.sh'
+  maintainer -> github 'reviews sync PRs'
+
+  repo.sync.syncJob -> repo.sync.syncScript 'runs make sync'
+  repo.sync.syncScript -> repo.sync.manifest 'reads sources, writes last_sync'
+  repo.sync.syncScript -> upstream 'downloads skill trees' {
+    technology 'GitHub trees API'
+  }
+  repo.sync.syncScript -> repo.skills.vendor 'replaces dir (rm -rf + download)'
+  repo.sync.syncScript -> repo.skills.owned 'replaces dir'
+  repo.sync.syncJob -> repo.gates 'runs publish gates itself'
+  repo.sync.syncJob -> github 'opens chore/vendor-sync PR'
+
+  repo.gates.ci -> repo.gates.lintFm 'runs'
+  repo.gates.ci -> repo.gates.validateMp 'runs'
+  repo.gates.ci -> repo.gates.nativeSmoke 'runs'
+  repo.gates.lintFm -> repo.skills 'parses every SKILL.md frontmatter'
+  repo.gates.validateMp -> repo.skills.catalog 'checks paths, duplicates, names'
+  repo.gates.nativeSmoke -> nativeMp 'add / list / install in isolated state'
+
+  repo.skills.catalog -> repo.skills.local 'groups'
+  repo.skills.catalog -> repo.skills.owned 'groups'
+  repo.skills.catalog -> repo.skills.vendor 'groups'
+
+  repo.docs.docsJob -> repo.docs.builder 'runs'
+  repo.docs.builder -> repo.docs.pages 'builds'
+  repo.docs.docsJob -> repo.docs.archModel 'likec4 build'
+  repo.docs.archJob -> repo.docs.archModel 'validate + anchor audit'
+  repo.docs.docsJob -> github 'deploys to Pages'
+  repo.docs.pages -> repo.skills.local 'documents' {
+    #declared
+  }
+
+  repo.skills.local -> repo.memory 'project-knowledge-harness writes' {
+    #inferred
+  }
+
+  consumer -> skillsCli 'npx skills add daviddwlee84/agent-skills/skills'
+  consumer -> nativeMp 'claude plugin install <group>@daviddwlee84-skills'
+  skillsCli -> repo.skills 'discovers SKILL.md'
+  skillsCli -> repo.skills.catalog 'reads groups'
+  nativeMp -> repo.skills.catalog 'reads plugins'
+  consumer -> github 'reads docs site'
+}

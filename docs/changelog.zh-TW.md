@@ -11,6 +11,14 @@
 
 ## Unreleased
 
+- 新 skill `living-architecture`：在 code 旁維護 LikeC4 架構模型（starter
+  template、建模/證據慣例、多 repo 錨點、`diff` 提案），以及用 git 檢查來源錨點的
+  stdlib 腳本 `arch_audit.py`。本 repo 在 `architecture/` 自我 dogfood，viewer
+  發佈在文件站旁的 `/architecture/`。
+- 新的置頂群組 `07-workspace-architecture` 一次安裝 `superproject-workspace`
+  與 `living-architecture`；`superproject-workspace` 移出 `version-control`
+  （其 install id 不變）。
+
 - `superproject-workspace` 0.3.0：新增 `new`/`add`，可從零建立工作區並加入子 repo；
   在建議的 submodule 模式之外，新增只用 pointer 的 home repo 模式（`.superproject` 內的
   `[repo]` 項目，需要時才 clone）；`task open|list|close` 讓一個 branch 橫跨多個子 repo，
