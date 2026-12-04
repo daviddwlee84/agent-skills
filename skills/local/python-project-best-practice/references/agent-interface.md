@@ -87,27 +87,3 @@ someone has to remember.
 
 Two details that make it deterministic: force `NO_COLOR=1` and a fixed
 `COLUMNS`, or the block churns depending on whose terminal ran it.
-
-## Recommended companion skills
-
-Print these in the scaffolder's `next_steps[]` and list them in AGENTS.md.
-Do not vendor copies into the project — copies go stale and there is no update
-path. One install line covers all of them:
-
-```bash
-npx skills@latest add daviddwlee84/agent-skills/skills
-```
-
-| Always | Why |
-|---|---|
-| `project-knowledge-harness` | `TODO.md` / `backlog/` / `pitfalls/` so deferred work and past traps survive the session |
-| `agent-history-hygiene` | commit agent transcripts and plans with the diff, without leaking `.env` |
-| `mkdocs-site-bootstrap` | GitHub Pages docs for humans, `llms.txt` for agents |
-| `verifiable-surfaces` | the `--help` / `--dry-run` / exit-code discipline this layout assumes |
-| `git-workflow` | Conventional Commits and AI-provenance trailers |
-
-| By project type | |
-|---|---|
-| ML | `mlflow-tracking`, `dvc-ml-workflow`, `experiment-knowledge-harness`, `marimo-batch-mlflow` |
-| HTTP service | `fastapi-ai-patterns`, `fastapi-ai-scaffold` |
-| Library for others | `cli-release-distribution` (its Python section is `uv tool install` / PyPI) |

@@ -123,8 +123,7 @@ is tracked, the order is **rotate first, rewrite later**:
 3. Only then discuss history rewriting, and only with the user's explicit
    go-ahead — it breaks every open PR and every existing clone.
 
-The `agent-history-hygiene` skill owns this remediation path, including
-pre-commit secret scanning so it does not recur. Hand off to it.
+Then add a pre-commit secret scanner (e.g. gitleaks) so it does not recur.
 
 ## What not to migrate
 

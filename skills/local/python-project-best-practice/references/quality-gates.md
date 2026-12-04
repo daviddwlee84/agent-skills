@@ -175,11 +175,11 @@ Useful for the fast rungs (format, lint, secret detection) so bad commits never
 land. Do not duplicate the whole gate there — a pre-commit hook that runs the
 test suite gets bypassed with `-n` within a week.
 
-The `agent-history-hygiene` skill already bootstraps pre-commit with secret
-scanning; add ruff hooks to that config rather than starting a second one. That
-template already scopes its own in-place rewriters (`end-of-file-fixer`,
-`trailing-whitespace`) past the agent directories; the ruff hooks you add need
-`force-exclude = true` in `pyproject.toml` to get the same treatment.
+If the repo already has a `.pre-commit-config.yaml` (for example one that runs
+secret scanning), add the ruff hooks to it rather than starting a second one.
+Scope in-place rewriters (`end-of-file-fixer`, `trailing-whitespace`) past the
+agent directories, and give ruff `force-exclude = true` in `pyproject.toml` so
+its excludes also apply to the paths pre-commit passes explicitly.
 
 Keep such excludes **per-hook**. A top-level `exclude:` applies to every hook in
 the file, so it would also switch off the secret scanners on the artifact dirs —

@@ -33,8 +33,6 @@ These skills own their territory. Delegate rather than restate:
 | Production FastAPI internals | `fastapi-ai-patterns`, `fastapi-ai-scaffold` |
 | Docs site, GitHub Pages, llms.txt | `mkdocs-site-bootstrap` |
 | Releasing a compiled Go/Rust binary | `cli-release-distribution` (Python distribution stays here) |
-| pre-commit setup, secret remediation | `agent-history-hygiene` |
-| TDD discipline itself | `engineering-fundamentals/tdd` |
 | Building an MCP server | `mcp-builder` (read `references/api-and-services.md` first — usually you want a subcommand) |
 
 Also not for: a one-file script (use a PEP 723 header and stop), or a
@@ -98,9 +96,10 @@ Start at the smallest row that fits and add later — profiles are additive, so
 | `ml` | experiments and notebooks | marimo notebook that is also a CLI | + `notebooks-and-widgets` |
 | `rust` | a profiled, CPU-bound hot loop | maturin backend, PyO3 crate, `.pyi` stubs | + `rust-pyo3` |
 
-Companion skills to recommend, by profile, are in
-[`references/agent-interface.md`](references/agent-interface.md) and in the
-scaffolder's `recommended_skills[]`.
+The scaffolder's `recommended_skills[]` names the neighbouring Python skills
+for the chosen profile (e.g. `fastapi-ai-patterns` for `api`). Use them if they
+are installed; this skill does not prescribe how the project tracks work,
+writes commits, or hosts docs — follow the repo's existing conventions.
 
 ## Workflow A — new project from zero
 
@@ -151,16 +150,6 @@ just check         # fmt + lint + types + tests + docs-drift
 `just check` must be green before you hand the project over. If it is not,
 that is a bug in this skill's template — fix the template, not the generated
 copy.
-
-### 4. Offer the companion skills
-
-Print the install line and let the user choose:
-
-```bash
-npx skills@latest add daviddwlee84/agent-skills/skills
-```
-
-Do not vendor copies into the new repo — copies have no update path.
 
 ## Workflow B — modernize an existing project
 
@@ -321,12 +310,11 @@ Load on demand — do not read them all up front.
   still need conda or OS packages. Say which ones in the README instead of
   pretending the migration is complete.
 - **A tracked `.env` is an incident, not a cleanup.** Rotate every credential
-  first; history rewriting is a later, separately-approved step. Hand off to
-  `agent-history-hygiene`.
+  first; history rewriting is a later, separately-approved step (see
+  [`references/legacy-refactor.md`](references/legacy-refactor.md)).
 
 ## Related skills
 
 `verifiable-surfaces` (CLI surface design — assumed by this layout) ·
-`project-knowledge-harness` · `agent-history-hygiene` ·
-`mkdocs-site-bootstrap` · `git-workflow` · `marimo-batch-mlflow` ·
-`fastapi-ai-patterns` · `cli-release-distribution` · `mcp-builder`
+`marimo-batch-mlflow` · `fastapi-ai-patterns` · `cli-release-distribution` ·
+`mcp-builder`

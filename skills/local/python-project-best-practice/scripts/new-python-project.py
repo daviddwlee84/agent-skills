@@ -385,8 +385,7 @@ def main(args: Args) -> None:
         "cli": ["verifiable-surfaces"],
         "lib": ["verifiable-surfaces", "cli-release-distribution"],
         "api": ["verifiable-surfaces", "fastapi-ai-patterns"],
-        "ml": ["mlflow-tracking", "dvc-ml-workflow", "experiment-knowledge-harness",
-               "marimo-batch-mlflow"],
+        "ml": ["mlflow-tracking", "dvc-ml-workflow", "marimo-batch-mlflow"],
         "rust": ["verifiable-surfaces"],
     }[args.profile]
 
@@ -397,7 +396,6 @@ def main(args: Args) -> None:
     ]
     if args.profile != "minimal":
         next_steps.append("just docs-sync   # populate the CLI block in AGENTS.md")
-    next_steps.append("npx skills@latest add daviddwlee84/agent-skills/skills")
 
     summary = {
         "project": slug,
@@ -410,12 +408,7 @@ def main(args: Args) -> None:
         "git_initialised": git_initialised,
         "symlink": symlink,
         "files": sorted(written),
-        "recommended_skills": [
-            "project-knowledge-harness",
-            "agent-history-hygiene",
-            "mkdocs-site-bootstrap",
-            *extras,
-        ],
+        "recommended_skills": extras,
         "next_steps": next_steps,
     }
     log(
