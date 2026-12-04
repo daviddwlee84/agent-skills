@@ -36,7 +36,7 @@ case "$args" in
   "issue view "*"--output json") printf '{"iid":7,"title":"%s","milestone":{"title":"Milestone title"}}\n' "${STUB_ISSUE_TITLE:-Real title}" ;;
   "mr list --source-branch "*"--all --output json")
     case "$args" in
-      *issue/7-*) echo '[{"iid":3,"state":"merged","author":{"state":"active"}}]' ;;
+      *issue/7-*) printf '[{"iid":3,"state":"merged","sha":"%s","author":{"state":"active"}}]\n' "${STUB_MR_SHA:-}" ;;
       *) echo '[]' ;;
     esac ;;
   "mr view "*"--output json") echo '{"description":"Body text"}' ;;
@@ -169,6 +169,50 @@ if [ ! -d .worktrees/issue-7 ] && ! git show-ref --quiet refs/heads/issue/7-real
 else
   fail "cleanup removes a clean merged worktree and branch"
 fi
+
+if git show-ref --quiet refs/forge-cleanup/issue/7-real-title; then
+  pass "cleanup keeps a backup ref of the deleted branch tip"
+else
+  fail "cleanup keeps a backup ref of the deleted branch tip"
+fi
+
+# merged MR, but the local branch has commits beyond the merged head -> keep
+base_sha="$(git rev-parse HEAD)"
+git branch issue/7-extra "$base_sha"
+git -C "$REPO" -c user.name=t -c user.email=t@example.com commit -q --allow-empty -m extra
+git branch -f issue/7-extra HEAD
+git reset -q --hard "$base_sha"
+STUB_MR_SHA="$base_sha" "$BASH" "$SCRIPTS/forge-cleanup.sh" --yes >/dev/null 2>&1
+if git show-ref --quiet refs/heads/issue/7-extra; then
+  pass "cleanup keeps a merged branch with commits beyond the PR head"
+else
+  fail "cleanup keeps a merged branch with commits beyond the PR head"
+fi
+git branch -D issue/7-extra >/dev/null
+
+# no PR, upstream deleted -> only with --include-gone
+git branch issue/8-gone
+git config branch.issue/8-gone.remote origin
+git config branch.issue/8-gone.merge refs/heads/issue/8-gone
+"$BASH" "$SCRIPTS/forge-cleanup.sh" --yes >/dev/null 2>&1
+if git show-ref --quiet refs/heads/issue/8-gone; then
+  pass "cleanup keeps a no-PR branch with a gone upstream by default"
+else
+  fail "cleanup keeps a no-PR branch with a gone upstream by default"
+fi
+"$BASH" "$SCRIPTS/forge-cleanup.sh" --yes --include-gone >/dev/null 2>&1
+if ! git show-ref --quiet refs/heads/issue/8-gone; then
+  pass "--include-gone deletes it"
+else
+  fail "--include-gone deletes it"
+fi
+
+reset_log
+lib 'forge_pr_link_issue 3 7' >/dev/null
+case "$(last_call)" in
+  *"mr update"*) pass "link issue still calls mr update" ;;
+  *) fail "link issue still calls mr update" "$(last_call)" ;;
+esac
 
 printf '\n%d passed, %d failed\n' "$PASS_COUNT" "$FAIL_COUNT"
 [ "$FAIL_COUNT" -eq 0 ]

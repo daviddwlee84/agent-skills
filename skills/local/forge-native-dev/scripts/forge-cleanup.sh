@@ -5,6 +5,14 @@ set -euo pipefail
 # Scans issue/* and agent/issue/* branches, checks PR status, and removes
 # merged branches + their worktrees with confirmation.
 #
+# Safety rules (nothing unrecoverable is discarded):
+#   - a worktree with uncommitted or untracked changes is never removed;
+#   - a branch with commits beyond the merged PR head is never deleted;
+#   - branches without a merged PR (closed PR, upstream gone) are only
+#     deleted when explicitly requested;
+#   - every deleted branch tip is kept under refs/forge-cleanup/<branch> and
+#     printed, so `git branch <branch> <sha>` restores it.
+#
 # Compatibility: macOS system Bash 3.2+.
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -21,22 +29,30 @@ Usage: forge-cleanup.sh [OPTIONS]
 Scan issue branches for merged PRs and clean up branches + worktrees.
 
 Options:
-  --dry-run    Show what would be cleaned without doing it.
-  --force      Skip confirmation prompts.
-  --all        Also clean branches with closed (not merged) PRs.
-  -h, --help   Show this help and exit.
+  --dry-run       Show what would be cleaned without doing it.
+  --yes, --force  Skip the confirmation prompt. Does not relax any safety rule.
+  --all           Also clean branches whose PR was closed without merging.
+  --include-gone  Also clean branches with no PR whose upstream was deleted.
+  -h, --help      Show this help and exit.
+
+Deleted branch tips are kept under refs/forge-cleanup/. Restore with
+  git branch <branch> refs/forge-cleanup/<branch>
+and drop the backups with
+  git for-each-ref --format='%(refname)' refs/forge-cleanup/ | xargs -n1 git update-ref -d
 EOF
 }
 
 dry_run=0
 force=0
 include_closed=0
+include_gone=0
 
 while [ $# -gt 0 ]; do
   case "$1" in
     -h|--help) usage; exit 0 ;;
     --dry-run) dry_run=1; shift ;;
-    --force) force=1; shift ;;
+    --yes|--force) force=1; shift ;;
+    --include-gone) include_gone=1; shift ;;
     --all) include_closed=1; shift ;;
     *) echo "Unknown argument: $1" >&2; usage >&2; exit 2 ;;
   esac
@@ -79,8 +95,17 @@ while IFS= read -r branch; do
 
   case "$pr_st" in
     merged)
-      should_clean=1
-      reason="PR #${pr_n} merged"
+      # Only if the local tip is the commit that was merged: commits added
+      # after the merge would otherwise be lost.
+      pr_sha="$(forge_pr_head_sha "$branch" 2>/dev/null || true)"
+      tip_sha="$(git rev-parse "refs/heads/$branch")"
+      if [ -n "$pr_sha" ] && [ "$pr_sha" != "$tip_sha" ] \
+         && ! git merge-base --is-ancestor "$tip_sha" "$pr_sha" 2>/dev/null; then
+        _forge_warn "$branch has commits not in merged PR #${pr_n} — keeping it"
+      else
+        should_clean=1
+        reason="PR #${pr_n} merged"
+      fi
       ;;
     closed)
       if [ "$include_closed" -eq 1 ]; then
@@ -91,9 +116,14 @@ while IFS= read -r branch; do
     none)
       # Check if upstream branch is gone (squash-merged without forge tracking)
       upstream="$(git for-each-ref --format='%(upstream:short)' "refs/heads/$branch" 2>/dev/null || true)"
+      # A deleted upstream does not prove a merge, so this needs opt-in.
       if [ -n "$upstream" ] && ! git show-ref --verify --quiet "refs/remotes/$upstream" 2>/dev/null; then
-        should_clean=1
-        reason="upstream gone (likely squash-merged)"
+        if [ "$include_gone" -eq 1 ]; then
+          should_clean=1
+          reason="no PR, upstream gone"
+        else
+          _forge_log "  $branch: no PR and upstream gone — verify, then rerun with --include-gone"
+        fi
       fi
       ;;
   esac
@@ -160,15 +190,20 @@ while IFS='|' read -r branch _issue_n wt_path; do
         continue
       fi
       _forge_log "  Removing worktree: $wt_path"
-      git worktree remove "$wt_path" --force 2>/dev/null || {
-        _forge_warn "Failed to remove worktree $wt_path — remove manually"
-      }
+      # No --force: git itself refuses if anything changed since the check.
+      if ! git worktree remove "$wt_path" 2>/dev/null; then
+        _forge_warn "Failed to remove worktree $wt_path — keeping it and branch $branch"
+        continue
+      fi
     fi
   fi
 
-  # Delete local branch
-  _forge_log "  Deleting branch: $branch"
-  git branch -D "$branch" 2>/dev/null || {
+  # Back up the tip, then delete. -D is needed because squash merges leave
+  # the branch unmerged in git's eyes; the backup ref makes it recoverable.
+  tip_sha="$(git rev-parse "refs/heads/$branch")"
+  git update-ref "refs/forge-cleanup/$branch" "$tip_sha"
+  _forge_log "  Deleting branch: $branch (was $tip_sha; restore: git branch $branch refs/forge-cleanup/$branch)"
+  git branch -D "$branch" >/dev/null 2>&1 || {
     _forge_warn "Failed to delete branch $branch"
   }
 

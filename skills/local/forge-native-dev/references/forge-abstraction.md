@@ -17,19 +17,24 @@ Self-hosted GitLab instances are detected by the `gitlab.` pattern in the
 URL (e.g., `gitlab.mycompany.com`). For a host whose name does not say
 `github`/`gitlab`, set `FORGE_TYPE_OVERRIDE=github` or `FORGE_TYPE_OVERRIDE=gitlab`.
 
-## glab rules the library relies on (verified with glab 1.92)
+## glab rules the library relies on
+
+Verified against glab 1.92.1 and 1.135.0; `tests/test_forge_gitlab.sh` pins
+the exact arguments.
 
 - **No `--jq` on `glab api`.** Pipe into `jq` instead (`_forge_jq`). `jq` is
   therefore required for GitLab; `gh` has a built-in `--jq`/`-q`.
 - **Never pass `--opened` to `glab issue list`.** Open is the default; the flag
-  is deprecated and glab prints the deprecation notice on **stdout**, which
-  corrupts `--output json`.
+  is deprecated. glab 1.92 printed the deprecation notice on **stdout**, which
+  corrupts `--output json` (1.135 moved it to stderr and hides the flag).
 - **`glab mr list` has no `--state`.** Use `--merged`, `--closed`, `--all`.
 - **`glab label create` takes the name only via `--name`.** A positional name
   fails. `glab label list` paginates at 30, so existence checks use
   `glab api --paginate 'projects/:id/labels?per_page=100'`.
 - **Always pass `--yes`** to `glab issue create`, `glab mr create` and
   `glab mr merge`; otherwise they prompt and a non-interactive agent hangs.
+  `glab mr update` gained the same prompt and `--yes` in newer releases, so
+  `forge_pr_link_issue` passes it only when `--help` lists it.
   `--no-editor` does not prevent the prompt.
 - **`--assignee` on `glab issue update` replaces** existing assignees unless the
   name is prefixed with `+`. It needs a real username; the library resolves
