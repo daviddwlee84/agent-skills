@@ -570,13 +570,15 @@ forge_pr_view() {
   esac
 }
 
-# _forge_pr_field BRANCH FIELD — "state" or "number" of the newest PR/MR
-# whose head is BRANCH, in any state. Prints nothing when there is none.
+# _forge_pr_field BRANCH FIELD — "state", "number" or "sha" (head commit) of
+# the newest PR/MR whose head is BRANCH, in any state. Prints nothing when
+# there is none.
 _forge_pr_field() {
   local branch="$1" field="$2"
   case "$FORGE_TYPE" in
     github)
-      gh pr list --head "$branch" --state all --json number,state --limit 1 \
+      [ "$field" = "sha" ] && field="headRefOid"
+      gh pr list --head "$branch" --state all --json number,state,headRefOid --limit 1 \
         -q ".[0].$field // empty" 2>/dev/null || true
       ;;
     gitlab)
@@ -600,6 +602,12 @@ forge_pr_status() {
     CLOSED|closed)   printf 'closed' ;;
     *)               printf '%s' "$state" ;;
   esac
+}
+
+# forge_pr_head_sha BRANCH_NAME — head commit the PR/MR was opened/merged at, or ""
+forge_pr_head_sha() {
+  _forge_require_cli
+  _forge_pr_field "$1" sha
 }
 
 # forge_pr_number BRANCH_NAME — prints the PR/MR number for a branch, or ""
@@ -665,7 +673,14 @@ forge_pr_link_issue() {
 
   case "$FORGE_TYPE" in
     github) gh pr edit "$pr_ref" --body "$body" ;;
-    gitlab) glab mr update "$pr_ref" --description "$body" ;;
+    gitlab)
+      # Newer glab prompts for confirmation on mr update; older ones lack --yes.
+      if glab mr update --help 2>&1 | grep -q -- '--yes'; then
+        glab mr update "$pr_ref" --description "$body" --yes
+      else
+        glab mr update "$pr_ref" --description "$body"
+      fi
+      ;;
   esac
 }
 
