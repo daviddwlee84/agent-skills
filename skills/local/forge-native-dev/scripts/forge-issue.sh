@@ -38,13 +38,12 @@ _forge_require_cli
 
 case "$subcmd" in
   create)
-    title="" body="" labels="" assignee=""
+    args=(--title "")
+    title=""
     while [ $# -gt 0 ]; do
       case "$1" in
         --title) title="$2"; shift 2 ;;
-        --body) body="$2"; shift 2 ;;
-        --label) labels="${labels:+$labels }--label $2"; shift 2 ;;
-        --assignee) assignee="$2"; shift 2 ;;
+        --body|--label|--assignee) args+=("$1" "$2"); shift 2 ;;
         -h|--help)
           echo "Usage: forge-issue.sh create --title TITLE [--body BODY] [--label LABEL]... [--assignee USER]"
           exit 0 ;;
@@ -52,32 +51,25 @@ case "$subcmd" in
       esac
     done
     [ -z "$title" ] && _forge_die "create: --title is required" 1
-    local_args="--title $(printf '%q' "$title")"
-    [ -n "$body" ] && local_args="$local_args --body $(printf '%q' "$body")"
-    [ -n "$assignee" ] && local_args="$local_args --assignee $(printf '%q' "$assignee")"
-    # Re-parse labels
-    eval "forge_issue_create $local_args $labels"
+    args[1]="$title"
+    forge_issue_create "${args[@]}"
     ;;
 
   list)
-    state="open" labels="" assignee="" limit="30" json_flag=""
+    args=(--state open --limit 30)
     while [ $# -gt 0 ]; do
       case "$1" in
-        --state) state="$2"; shift 2 ;;
-        --label) labels="${labels:+$labels }--label $2"; shift 2 ;;
-        --assignee) assignee="$2"; shift 2 ;;
-        --limit) limit="$2"; shift 2 ;;
-        --json) json_flag="--json"; shift ;;
+        --state) args[1]="$2"; shift 2 ;;
+        --limit) args[3]="$2"; shift 2 ;;
+        --label|--assignee) args+=("$1" "$2"); shift 2 ;;
+        --json) args+=(--json); shift ;;
         -h|--help)
-          echo "Usage: forge-issue.sh list [--state open|closed] [--label LABEL] [--assignee USER] [--limit N] [--json]"
+          echo "Usage: forge-issue.sh list [--state open|closed|all] [--label LABEL] [--assignee USER] [--limit N] [--json]"
           exit 0 ;;
         *) _forge_die "list: unknown arg: $1" 1 ;;
       esac
     done
-    local_args="--state $(printf '%q' "$state") --limit $(printf '%q' "$limit")"
-    [ -n "$assignee" ] && local_args="$local_args --assignee $(printf '%q' "$assignee")"
-    [ -n "$json_flag" ] && local_args="$local_args --json"
-    eval "forge_issue_list $local_args $labels"
+    forge_issue_list "${args[@]}"
     ;;
 
   view)
@@ -91,7 +83,7 @@ case "$subcmd" in
         *) _forge_die "view: unknown arg: $1" 1 ;;
       esac
     done
-    forge_issue_view "$number" $json_flag
+    if [ -n "$json_flag" ]; then forge_issue_view "$number" --json; else forge_issue_view "$number"; fi
     ;;
 
   close)
@@ -137,16 +129,16 @@ case "$subcmd" in
   label)
     [ $# -eq 0 ] && _forge_die "label: issue number required" 1
     number="$1"; shift
-    labels=""
+    args=()
     while [ $# -gt 0 ]; do
       case "$1" in
-        --add) labels="${labels:+$labels }--add $2"; shift 2 ;;
+        --add) args+=(--add "$2"); shift 2 ;;
         -h|--help) echo "Usage: forge-issue.sh label <number> --add LABEL [--add LABEL]..."; exit 0 ;;
         *) _forge_die "label: unknown arg: $1" 1 ;;
       esac
     done
-    [ -z "$labels" ] && _forge_die "label: --add is required" 1
-    eval "forge_issue_label $number $labels"
+    [ "${#args[@]}" -eq 0 ] && _forge_die "label: --add is required" 1
+    forge_issue_label "$number" "${args[@]}"
     ;;
 
   backlog)
@@ -170,14 +162,14 @@ case "$subcmd" in
       forge_detect_role 2>/dev/null || true
     fi
 
-    local label_arg=""
+    args=(--title "$title")
 
     if forge_is_maintainer; then
-      # Maintainers: apply backlog + priority labels directly
-      label_arg="--label backlog"
+      # Maintainers: apply backlog + priority labels directly.
+      # P? (unprioritized) gets only the backlog label.
+      args+=(--label backlog)
       case "$priority" in
-        P1|P2|P3) label_arg="$label_arg --label priority/$priority" ;;
-        "P?"|*) label_arg="$label_arg --label priority/P3" ;;
+        P1|P2|P3) args+=(--label "priority/$priority") ;;
       esac
     else
       # Contributors: describe priority in body, don't apply labels
@@ -192,7 +184,8 @@ case "$subcmd" in
 
 }Effort: $effort"
 
-    eval "forge_issue_create --title $(printf '%q' "$title") --body $(printf '%q' "${body:-}") $label_arg"
+    [ -n "$body" ] && args+=(--body "$body")
+    forge_issue_create "${args[@]}"
     ;;
 
   -h|--help) usage; exit 0 ;;

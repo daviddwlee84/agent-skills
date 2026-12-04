@@ -21,6 +21,16 @@ _forge_log()  { printf '%s\n' "$*" >&2; }
 _forge_warn() { printf 'forge: warn: %s\n' "$*" >&2; }
 _forge_die()  { printf 'forge: error: %s\n' "$1" >&2; exit "${2:-1}"; }
 
+# _forge_jq FILTER — run a jq filter on stdin (raw output). glab has no
+# built-in --jq (unlike gh), so every GitLab JSON read goes through here.
+_forge_jq() {
+  if ! command -v jq >/dev/null 2>&1; then
+    _forge_warn "jq is required to parse $FORGE_TYPE JSON output — install: brew install jq"
+    return 1
+  fi
+  jq -r "$1"
+}
+
 _forge_require_detected() {
   if [ -z "${FORGE_TYPE:-}" ]; then
     _forge_die "forge not detected yet — call forge_detect first" 1
@@ -50,8 +60,19 @@ forge_detect() {
     return 0
   fi
 
-  case "$FORGE_REMOTE_URL" in
-    *github.com*|*github.com:*)
+  # Self-hosted forges whose hostname does not say github/gitlab can set
+  # FORGE_TYPE_OVERRIDE=github|gitlab.
+  local kind="${FORGE_TYPE_OVERRIDE:-}"
+  if [ -z "$kind" ]; then
+    case "$FORGE_REMOTE_URL" in
+      *github.com*) kind="github" ;;
+      *gitlab.*)    kind="gitlab" ;;
+      *)            kind="unknown" ;;
+    esac
+  fi
+
+  case "$kind" in
+    github)
       FORGE_TYPE="github"
       if command -v gh >/dev/null 2>&1; then
         FORGE_CLI="gh"
@@ -60,7 +81,7 @@ forge_detect() {
         FORGE_CLI=""
       fi
       ;;
-    *gitlab.com*|*gitlab.com:*|*gitlab.*)
+    gitlab)
       FORGE_TYPE="gitlab"
       if command -v glab >/dev/null 2>&1; then
         FORGE_CLI="glab"
@@ -112,7 +133,7 @@ forge_detect_role() {
   case "$FORGE_TYPE" in
     github)
       local perms
-      perms="$(gh api repos/{owner}/{repo} --jq '.permissions.push' 2>/dev/null || true)"
+      perms="$(gh api 'repos/{owner}/{repo}' --jq '.permissions.push' 2>/dev/null || true)"
       case "$perms" in
         true)  FORGE_ROLE="maintainer" ;;
         false) FORGE_ROLE="contributor" ;;
@@ -121,7 +142,10 @@ forge_detect_role() {
       ;;
     gitlab)
       local access
-      access="$(glab api projects/:id --jq '.permissions.project_access.access_level // .permissions.group_access.access_level // 0' 2>/dev/null || true)"
+      # glab api has no --jq flag; pipe through jq. Take the higher of the
+      # project-level and inherited group-level access.
+      access="$(glab api projects/:id 2>/dev/null \
+        | _forge_jq '[.permissions.project_access.access_level // 0, .permissions.group_access.access_level // 0] | max' 2>/dev/null || true)"
       # GitLab access levels: 10=Guest, 20=Reporter, 30=Developer, 40=Maintainer, 50=Owner
       if [ -n "$access" ] && [ "$access" -ge 30 ] 2>/dev/null; then
         FORGE_ROLE="maintainer"
@@ -150,37 +174,73 @@ forge_is_maintainer() {
 # Labels
 # ---------------------------------------------------------------------------
 
+# Existing label names, loaded once per process. forge_label_ensure must not be
+# called from a command substitution if the cache is to persist.
+_FORGE_LABELS=""
+_FORGE_LABELS_LOADED=0
+
+_forge_labels_load() {
+  [ "$_FORGE_LABELS_LOADED" -eq 1 ] && return 0
+  case "$FORGE_TYPE" in
+    github)
+      # gh label list defaults to 30 results.
+      _FORGE_LABELS="$(gh label list --limit 1000 --json name -q '.[].name' 2>/dev/null || true)"
+      ;;
+    gitlab)
+      # glab label list paginates at 30 and its text output is not exact-matchable.
+      _FORGE_LABELS="$(glab api --paginate 'projects/:id/labels?per_page=100' 2>/dev/null \
+        | _forge_jq '.[].name' 2>/dev/null || true)"
+      ;;
+  esac
+  _FORGE_LABELS_LOADED=1
+}
+
+# forge_label_ensure NAME [COLOR] [DESCRIPTION] — create the label unless it
+# already exists (exact, case-sensitive match). Returns 1 if creation failed.
 forge_label_ensure() {
   _forge_require_cli
   local name="$1"
   local color="${2:-}"
   local description="${3:-}"
 
+  _forge_labels_load
+  if printf '%s\n' "$_FORGE_LABELS" | grep -qxF -- "$name"; then
+    return 0
+  fi
+
+  local -a cmd
   case "$FORGE_TYPE" in
     github)
-      if gh label list --json name -q ".[].name" 2>/dev/null | grep -qxF "$name"; then
-        return 0
-      fi
-      local cmd="gh label create $(printf '%q' "$name")"
-      [ -n "$color" ] && cmd="$cmd --color $(printf '%q' "$color")"
-      [ -n "$description" ] && cmd="$cmd --description $(printf '%q' "$description")"
-      eval "$cmd" 2>/dev/null || _forge_warn "failed to create label: $name"
+      cmd=(gh label create "$name")
+      [ -n "$color" ] && cmd+=(--color "${color#\#}")
+      [ -n "$description" ] && cmd+=(--description "$description")
       ;;
     gitlab)
-      if glab label list 2>/dev/null | grep -qF "$name"; then
-        return 0
-      fi
-      local cmd="glab label create $(printf '%q' "$name")"
-      [ -n "$color" ] && cmd="$cmd --color $(printf '%q' "#${color#\#}")"
-      [ -n "$description" ] && cmd="$cmd --description $(printf '%q' "$description")"
-      eval "$cmd" 2>/dev/null || _forge_warn "failed to create label: $name"
+      # glab label create takes the name only via --name.
+      cmd=(glab label create --name "$name")
+      [ -n "$color" ] && cmd+=(--color "#${color#\#}")
+      [ -n "$description" ] && cmd+=(--description "$description")
       ;;
   esac
+
+  local err
+  if err="$("${cmd[@]}" 2>&1 >/dev/null)"; then
+    _FORGE_LABELS="${_FORGE_LABELS:+$_FORGE_LABELS
+}$name"
+    _forge_log "  created label: $name"
+    return 0
+  fi
+  _forge_warn "failed to create label $name: ${err:-unknown error}"
+  return 1
 }
 
 # ---------------------------------------------------------------------------
 # Issues
 # ---------------------------------------------------------------------------
+#
+# Commands are built as arrays (never eval) so titles and bodies with quotes,
+# newlines or non-ASCII text pass through unchanged. GitLab commands always
+# get --yes: glab otherwise prompts, which hangs a non-interactive agent.
 
 forge_issue_create() {
   _forge_require_cli
@@ -196,22 +256,22 @@ forge_issue_create() {
   done
   [ -z "$title" ] && _forge_die "forge_issue_create: --title is required" 1
 
+  local -a cmd
   case "$FORGE_TYPE" in
     github)
-      local cmd="gh issue create --title $(printf '%q' "$title")"
-      [ -n "$body" ] && cmd="$cmd --body $(printf '%q' "$body")"
-      [ -n "$labels" ] && cmd="$cmd --label $(printf '%q' "$labels")"
-      [ -n "$assignee" ] && cmd="$cmd --assignee $(printf '%q' "$assignee")"
-      eval "$cmd"
+      # gh requires --body in non-interactive mode, even when empty.
+      cmd=(gh issue create --title "$title" --body "$body")
+      [ -n "$labels" ] && cmd+=(--label "$labels")
+      [ -n "$assignee" ] && cmd+=(--assignee "$assignee")
       ;;
     gitlab)
-      local cmd="glab issue create --title $(printf '%q' "$title") --no-editor"
-      [ -n "$body" ] && cmd="$cmd --description $(printf '%q' "$body")"
-      [ -n "$labels" ] && cmd="$cmd --label $(printf '%q' "$labels")"
-      [ -n "$assignee" ] && cmd="$cmd --assignee $(printf '%q' "$assignee")"
-      eval "$cmd"
+      cmd=(glab issue create --title "$title" --yes)
+      [ -n "$body" ] && cmd+=(--description "$body")
+      [ -n "$labels" ] && cmd+=(--label "$labels")
+      [ -n "$assignee" ] && cmd+=(--assignee "$(_forge_resolve_user "$assignee")")
       ;;
   esac
+  "${cmd[@]}"
 }
 
 forge_issue_list() {
@@ -228,28 +288,30 @@ forge_issue_list() {
     esac
   done
 
+  local -a cmd
   case "$FORGE_TYPE" in
     github)
-      local cmd="gh issue list --state $(printf '%q' "$state") --limit $(printf '%q' "$limit")"
-      [ -n "$labels" ] && cmd="$cmd --label $(printf '%q' "$labels")"
-      [ -n "$assignee" ] && cmd="$cmd --assignee $(printf '%q' "$assignee")"
-      if [ "$json_out" -eq 1 ]; then
-        cmd="$cmd --json number,title,state,labels,assignees,url"
-      fi
-      eval "$cmd"
+      cmd=(gh issue list --state "$state" --limit "$limit")
+      [ -n "$labels" ] && cmd+=(--label "$labels")
+      [ -n "$assignee" ] && cmd+=(--assignee "$assignee")
+      [ "$json_out" -eq 1 ] && cmd+=(--json 'number,title,state,labels,assignees,url')
       ;;
     gitlab)
-      local cmd="glab issue list --per-page $(printf '%q' "$limit")"
-      [ "$state" = "open" ] && cmd="$cmd --opened"
-      [ "$state" = "closed" ] && cmd="$cmd --closed"
-      [ -n "$labels" ] && cmd="$cmd --label $(printf '%q' "$labels")"
-      [ -n "$assignee" ] && cmd="$cmd --assignee $(printf '%q' "$assignee")"
-      if [ "$json_out" -eq 1 ]; then
-        cmd="$cmd --output json"
-      fi
-      eval "$cmd"
+      # Open is glab's default. Do not pass --opened: it is deprecated and
+      # glab prints the deprecation notice on stdout, corrupting --output json.
+      cmd=(glab issue list --per-page "$limit")
+      case "$state" in
+        open) ;;
+        closed) cmd+=(--closed) ;;
+        all) cmd+=(--all) ;;
+        *) _forge_die "forge_issue_list: --state must be open|closed|all" 1 ;;
+      esac
+      [ -n "$labels" ] && cmd+=(--label "$labels")
+      [ -n "$assignee" ] && cmd+=(--assignee "$assignee")
+      [ "$json_out" -eq 1 ] && cmd+=(--output json)
       ;;
   esac
+  "${cmd[@]}"
 }
 
 forge_issue_view() {
@@ -278,6 +340,17 @@ forge_issue_view() {
         glab issue view "$number"
       fi
       ;;
+  esac
+}
+
+# forge_issue_title NUMBER — print the issue title (empty on failure).
+# Parses JSON with jq; a sed regex would pick up nested "title" keys such as
+# the GitLab milestone title.
+forge_issue_title() {
+  _forge_require_cli
+  case "$FORGE_TYPE" in
+    github) gh issue view "$1" --json title -q '.title' 2>/dev/null || true ;;
+    gitlab) glab issue view "$1" --output json 2>/dev/null | _forge_jq '.title // empty' 2>/dev/null || true ;;
   esac
 }
 
@@ -327,6 +400,16 @@ forge_issue_comment() {
   esac
 }
 
+# _forge_resolve_user USER — GitLab write commands need a real username; map
+# @me to the authenticated user.
+_forge_resolve_user() {
+  if [ "$1" = "@me" ] && [ "$FORGE_TYPE" = "gitlab" ]; then
+    forge_whoami
+  else
+    printf '%s' "$1"
+  fi
+}
+
 forge_issue_assign() {
   _forge_require_cli
   local number="$1"; shift
@@ -334,7 +417,13 @@ forge_issue_assign() {
 
   case "$FORGE_TYPE" in
     github) gh issue edit "$number" --add-assignee "$assignee" ;;
-    gitlab) glab issue update "$number" --assignee "$assignee" ;;
+    gitlab)
+      local user
+      user="$(_forge_resolve_user "$assignee")"
+      [ -z "$user" ] && _forge_die "forge_issue_assign: could not resolve GitLab user for $assignee" 1
+      # '+user' adds an assignee; a bare name would replace existing ones.
+      glab issue update "$number" --assignee "+${user#+}"
+      ;;
   esac
 }
 
@@ -376,37 +465,44 @@ _forge_issue_from_branch() {
 # Pull Requests / Merge Requests
 # ---------------------------------------------------------------------------
 
+# forge_pr_create --title T [--body B] [--base BRANCH] [--head BRANCH] [--draft]
+#   --head defaults to the current branch; pass it explicitly when running
+#   from a different checkout than the one holding the branch.
 forge_pr_create() {
   _forge_require_cli
-  local title="" body="" base="" draft=0 issue=""
+  local title="" body="" base="" head="" draft=0
   while [ $# -gt 0 ]; do
     case "$1" in
       --title) title="$2"; shift 2 ;;
       --body) body="$2"; shift 2 ;;
       --base) base="$2"; shift 2 ;;
+      --head) head="$2"; shift 2 ;;
       --draft) draft=1; shift ;;
-      --issue) issue="$2"; shift 2 ;;
+      --issue) body="${body:+$body
+
+}Closes #$2"; shift 2 ;;
       *) _forge_die "forge_pr_create: unknown arg: $1" 1 ;;
     esac
   done
   [ -z "$title" ] && _forge_die "forge_pr_create: --title is required" 1
 
+  local -a cmd
   case "$FORGE_TYPE" in
     github)
-      local cmd="gh pr create --title $(printf '%q' "$title")"
-      [ -n "$body" ] && cmd="$cmd --body $(printf '%q' "$body")"
-      [ -n "$base" ] && cmd="$cmd --base $(printf '%q' "$base")"
-      [ "$draft" -eq 1 ] && cmd="$cmd --draft"
-      eval "$cmd"
+      cmd=(gh pr create --title "$title" --body "$body")
+      [ -n "$base" ] && cmd+=(--base "$base")
+      [ -n "$head" ] && cmd+=(--head "$head")
+      [ "$draft" -eq 1 ] && cmd+=(--draft)
       ;;
     gitlab)
-      local cmd="glab mr create --title $(printf '%q' "$title") --no-editor"
-      [ -n "$body" ] && cmd="$cmd --description $(printf '%q' "$body")"
-      [ -n "$base" ] && cmd="$cmd --target-branch $(printf '%q' "$base")"
-      [ "$draft" -eq 1 ] && cmd="$cmd --draft"
-      eval "$cmd"
+      cmd=(glab mr create --title "$title" --yes)
+      [ -n "$body" ] && cmd+=(--description "$body")
+      [ -n "$base" ] && cmd+=(--target-branch "$base")
+      [ -n "$head" ] && cmd+=(--source-branch "$head")
+      [ "$draft" -eq 1 ] && cmd+=(--draft)
       ;;
   esac
+  "${cmd[@]}"
 }
 
 forge_pr_list() {
@@ -421,24 +517,28 @@ forge_pr_list() {
     esac
   done
 
+  local -a cmd
   case "$FORGE_TYPE" in
     github)
-      local cmd="gh pr list --state $(printf '%q' "$state")"
-      [ -n "$head" ] && cmd="$cmd --head $(printf '%q' "$head")"
-      if [ "$json_out" -eq 1 ]; then
-        cmd="$cmd --json number,title,state,headRefName,url,mergedAt"
-      fi
-      eval "$cmd"
+      cmd=(gh pr list --state "$state")
+      [ -n "$head" ] && cmd+=(--head "$head")
+      [ "$json_out" -eq 1 ] && cmd+=(--json 'number,title,state,headRefName,url,mergedAt')
       ;;
     gitlab)
-      local cmd="glab mr list --state $(printf '%q' "$state")"
-      [ -n "$head" ] && cmd="$cmd --source-branch $(printf '%q' "$head")"
-      if [ "$json_out" -eq 1 ]; then
-        cmd="$cmd --output json"
-      fi
-      eval "$cmd"
+      # glab mr list has no --state flag; each state is its own switch.
+      cmd=(glab mr list)
+      case "$state" in
+        open) ;;
+        merged) cmd+=(--merged) ;;
+        closed) cmd+=(--closed) ;;
+        all) cmd+=(--all) ;;
+        *) _forge_die "forge_pr_list: --state must be open|merged|closed|all" 1 ;;
+      esac
+      [ -n "$head" ] && cmd+=(--source-branch "$head")
+      [ "$json_out" -eq 1 ] && cmd+=(--output json)
       ;;
   esac
+  "${cmd[@]}"
 }
 
 forge_pr_view() {
@@ -470,63 +570,42 @@ forge_pr_view() {
   esac
 }
 
-# forge_pr_status BRANCH_NAME
-#   Returns the PR/MR state for a branch: "merged" | "open" | "closed" | "draft" | "none"
-forge_pr_status() {
-  _forge_require_cli
-  local branch="$1"
-
+# _forge_pr_field BRANCH FIELD — "state" or "number" of the newest PR/MR
+# whose head is BRANCH, in any state. Prints nothing when there is none.
+_forge_pr_field() {
+  local branch="$1" field="$2"
   case "$FORGE_TYPE" in
     github)
-      local json
-      json="$(gh pr list --head "$branch" --state all --json number,state,mergedAt --limit 1 2>/dev/null || true)"
-      if [ -z "$json" ] || [ "$json" = "[]" ]; then
-        printf 'none'
-        return 0
-      fi
-      local state
-      state="$(printf '%s' "$json" | sed -n 's/.*"state":"\([^"]*\)".*/\1/p' | head -1)"
-      case "$state" in
-        MERGED) printf 'merged' ;;
-        OPEN)   printf 'open' ;;
-        CLOSED) printf 'closed' ;;
-        *)      printf '%s' "$state" ;;
-      esac
+      gh pr list --head "$branch" --state all --json number,state --limit 1 \
+        -q ".[0].$field // empty" 2>/dev/null || true
       ;;
     gitlab)
-      local json
-      json="$(glab mr list --source-branch "$branch" --all --output json 2>/dev/null || true)"
-      if [ -z "$json" ] || [ "$json" = "[]" ]; then
-        printf 'none'
-        return 0
-      fi
-      local state
-      state="$(printf '%s' "$json" | sed -n 's/.*"state":"\([^"]*\)".*/\1/p' | head -1)"
-      case "$state" in
-        merged) printf 'merged' ;;
-        opened) printf 'open' ;;
-        closed) printf 'closed' ;;
-        *)      printf '%s' "$state" ;;
-      esac
+      [ "$field" = "number" ] && field="iid"
+      glab mr list --source-branch "$branch" --all --output json 2>/dev/null \
+        | _forge_jq ".[0].$field // empty" 2>/dev/null || true
       ;;
+  esac
+}
+
+# forge_pr_status BRANCH_NAME
+#   Returns the PR/MR state for a branch: "merged" | "open" | "closed" | "none"
+forge_pr_status() {
+  _forge_require_cli
+  local state
+  state="$(_forge_pr_field "$1" state)"
+  case "$state" in
+    "")              printf 'none' ;;
+    MERGED|merged)   printf 'merged' ;;
+    OPEN|opened)     printf 'open' ;;
+    CLOSED|closed)   printf 'closed' ;;
+    *)               printf '%s' "$state" ;;
   esac
 }
 
 # forge_pr_number BRANCH_NAME — prints the PR/MR number for a branch, or ""
 forge_pr_number() {
   _forge_require_cli
-  local branch="$1"
-
-  case "$FORGE_TYPE" in
-    github)
-      gh pr list --head "$branch" --state all --json number --limit 1 -q ".[0].number" 2>/dev/null || true
-      ;;
-    gitlab)
-      local json
-      json="$(glab mr list --source-branch "$branch" --all --output json 2>/dev/null || true)"
-      printf '%s' "$json" | sed -n 's/.*"iid":\([0-9]*\).*/\1/p' | head -1
-      ;;
-  esac
+  _forge_pr_field "$1" number
 }
 
 forge_pr_merge() {
@@ -543,34 +622,50 @@ forge_pr_merge() {
     esac
   done
 
+  local -a cmd
   case "$FORGE_TYPE" in
     github)
-      local cmd="gh pr merge $(printf '%q' "$ref") --$strategy"
-      [ "$delete_branch" -eq 1 ] && cmd="$cmd --delete-branch"
-      eval "$cmd"
+      cmd=(gh pr merge "$ref" "--$strategy")
+      [ "$delete_branch" -eq 1 ] && cmd+=(--delete-branch)
       ;;
     gitlab)
-      local cmd="glab mr merge $(printf '%q' "$ref")"
-      [ "$strategy" = "squash" ] && cmd="$cmd --squash"
-      [ "$delete_branch" -eq 1 ] && cmd="$cmd --remove-source-branch"
-      eval "$cmd"
+      # With a running pipeline glab sets auto-merge instead of merging now.
+      cmd=(glab mr merge "$ref" --yes)
+      case "$strategy" in
+        squash) cmd+=(--squash) ;;
+        rebase) cmd+=(--rebase) ;;
+      esac
+      [ "$delete_branch" -eq 1 ] && cmd+=(--remove-source-branch)
       ;;
   esac
+  "${cmd[@]}"
 }
 
 forge_pr_link_issue() {
   _forge_require_cli
   local pr_ref="$1" issue_number="$2"
+  local body
 
   case "$FORGE_TYPE" in
     github)
-      gh pr edit "$pr_ref" --body "$(gh pr view "$pr_ref" --json body -q '.body')
-
-Closes #${issue_number}"
+      body="$(gh pr view "$pr_ref" --json body -q '.body')"
       ;;
     gitlab)
-      _forge_warn "GitLab: add 'Closes #${issue_number}' to MR description manually or in commit message"
+      body="$(glab mr view "$pr_ref" --output json | _forge_jq '.description // ""')"
       ;;
+  esac
+
+  if printf '%s' "$body" | grep -qiE "(close[sd]?|fix(e[sd])?|resolve[sd]?) #${issue_number}([^0-9]|$)"; then
+    _forge_log "PR $pr_ref already references #${issue_number}"
+    return 0
+  fi
+  body="${body:+$body
+
+}Closes #${issue_number}"
+
+  case "$FORGE_TYPE" in
+    github) gh pr edit "$pr_ref" --body "$body" ;;
+    gitlab) glab mr update "$pr_ref" --description "$body" ;;
   esac
 }
 
@@ -622,8 +717,11 @@ forge_project_view() {
       gh project list 2>/dev/null || _forge_warn "no projects found or 'gh project' extension not available"
       ;;
     gitlab)
+      # glab has no board subcommand; list boards through the REST API.
       _forge_log "GitLab Boards:"
-      glab board list 2>/dev/null || _forge_warn "no boards found"
+      glab api 'projects/:id/boards' 2>/dev/null \
+        | _forge_jq '.[] | "#\(.id)  \(.name)"' 2>/dev/null \
+        || _forge_warn "could not list boards"
       ;;
   esac
 }
@@ -720,6 +818,19 @@ forge_project_add_item() {
 }
 
 # ---------------------------------------------------------------------------
+# Utility: find the worktree that has BRANCH checked out
+# ---------------------------------------------------------------------------
+
+# forge_worktree_for_branch BRANCH — print the absolute worktree path, or
+# nothing. Works for worktrees created by any tool, not only .worktrees/.
+forge_worktree_for_branch() {
+  git worktree list --porcelain 2>/dev/null | awk -v want="refs/heads/$1" '
+    /^worktree / { path = substr($0, 10) }
+    /^branch /   { if (substr($0, 8) == want) { print path; exit } }
+  '
+}
+
+# ---------------------------------------------------------------------------
 # Utility: slugify a title for branch names
 # ---------------------------------------------------------------------------
 
@@ -727,7 +838,8 @@ forge_slugify() {
   printf '%s' "$1" \
     | tr '[:upper:]' '[:lower:]' \
     | sed 's/[^a-z0-9]/-/g; s/--*/-/g; s/^-//; s/-$//' \
-    | cut -c1-50
+    | cut -c1-50 \
+    | sed 's/-$//'
 }
 
 # ---------------------------------------------------------------------------
@@ -737,8 +849,8 @@ forge_slugify() {
 forge_whoami() {
   _forge_require_cli
   case "$FORGE_TYPE" in
-    github) gh api user -q '.login' 2>/dev/null || printf '@me' ;;
-    gitlab) glab api user -q '.username' 2>/dev/null || printf '@me' ;;
+    github) gh api user -q '.login' 2>/dev/null || true ;;
+    gitlab) glab api user 2>/dev/null | _forge_jq '.username // empty' 2>/dev/null || true ;;
   esac
 }
 

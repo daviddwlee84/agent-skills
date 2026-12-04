@@ -36,53 +36,39 @@ _forge_require_cli
 
 case "$subcmd" in
   create)
-    title="" body="" base="" draft=0 issue=""
+    args=(--title "")
+    title=""
     while [ $# -gt 0 ]; do
       case "$1" in
         --title) title="$2"; shift 2 ;;
-        --body) body="$2"; shift 2 ;;
-        --base) base="$2"; shift 2 ;;
-        --draft) draft=1; shift ;;
-        --issue) issue="$2"; shift 2 ;;
+        --body|--base|--head|--issue) args+=("$1" "$2"); shift 2 ;;
+        --draft) args+=(--draft); shift ;;
         -h|--help)
-          echo "Usage: forge-pr.sh create --title TITLE [--body BODY] [--base BRANCH] [--draft] [--issue N]"
+          echo "Usage: forge-pr.sh create --title TITLE [--body BODY] [--base BRANCH] [--head BRANCH] [--draft] [--issue N]"
           exit 0 ;;
         *) _forge_die "create: unknown arg: $1" 1 ;;
       esac
     done
     [ -z "$title" ] && _forge_die "create: --title is required" 1
-
-    # If issue is specified, add Closes reference
-    if [ -n "$issue" ]; then
-      body="${body:+$body
-
-}Closes #${issue}"
-    fi
-
-    local_args="--title $(printf '%q' "$title")"
-    [ -n "$body" ] && local_args="$local_args --body $(printf '%q' "$body")"
-    [ -n "$base" ] && local_args="$local_args --base $(printf '%q' "$base")"
-    [ "$draft" -eq 1 ] && local_args="$local_args --draft"
-    eval "forge_pr_create $local_args"
+    args[1]="$title"
+    # --issue N appends "Closes #N" to the body.
+    forge_pr_create "${args[@]}"
     ;;
 
   list)
-    state="open" head="" json_flag=""
+    args=(--state open)
     while [ $# -gt 0 ]; do
       case "$1" in
-        --state) state="$2"; shift 2 ;;
-        --head) head="$2"; shift 2 ;;
-        --json) json_flag="--json"; shift ;;
+        --state) args[1]="$2"; shift 2 ;;
+        --head) args+=(--head "$2"); shift 2 ;;
+        --json) args+=(--json); shift ;;
         -h|--help)
           echo "Usage: forge-pr.sh list [--state open|closed|merged|all] [--head BRANCH] [--json]"
           exit 0 ;;
         *) _forge_die "list: unknown arg: $1" 1 ;;
       esac
     done
-    local_args="--state $(printf '%q' "$state")"
-    [ -n "$head" ] && local_args="$local_args --head $(printf '%q' "$head")"
-    [ -n "$json_flag" ] && local_args="$local_args --json"
-    eval "forge_pr_list $local_args"
+    forge_pr_list "${args[@]}"
     ;;
 
   view)
@@ -96,7 +82,7 @@ case "$subcmd" in
         *) _forge_die "view: unknown arg: $1" 1 ;;
       esac
     done
-    forge_pr_view "$ref" $json_flag
+    if [ -n "$json_flag" ]; then forge_pr_view "$ref" --json; else forge_pr_view "$ref"; fi
     ;;
 
   status)
@@ -128,9 +114,11 @@ case "$subcmd" in
         *) _forge_die "merge: unknown arg: $1" 1 ;;
       esac
     done
-    local_args="--$strategy"
-    [ "$no_delete" -eq 1 ] && local_args="$local_args --no-delete-branch"
-    eval "forge_pr_merge $(printf '%q' "$ref") $local_args"
+    if [ "$no_delete" -eq 1 ]; then
+      forge_pr_merge "$ref" "--$strategy" --no-delete-branch
+    else
+      forge_pr_merge "$ref" "--$strategy"
+    fi
     ;;
 
   link)

@@ -46,14 +46,13 @@ forge_detect
 _forge_require_cli
 
 repo_root="$(git rev-parse --show-toplevel)"
-worktree_root="$repo_root/$FORGE_WORKTREE_ROOT"
 
 # Fetch + prune to get accurate upstream state
 _forge_log "Fetching and pruning remote refs..."
 git fetch --prune 2>/dev/null || true
 
 # Collect candidates
-branches="$(git branch --list "issue/*" "agent/issue/*" 2>/dev/null | sed 's/^[* ]*//' || true)"
+branches="$(git branch --list "issue/*" "agent/issue/*" 2>/dev/null | sed 's/^[*+ ]*//' || true)"
 
 if [ -z "$branches" ]; then
   _forge_log "No issue branches found. Nothing to clean."
@@ -91,7 +90,6 @@ while IFS= read -r branch; do
       ;;
     none)
       # Check if upstream branch is gone (squash-merged without forge tracking)
-      local upstream
       upstream="$(git for-each-ref --format='%(upstream:short)' "refs/heads/$branch" 2>/dev/null || true)"
       if [ -n "$upstream" ] && ! git show-ref --verify --quiet "refs/remotes/$upstream" 2>/dev/null; then
         should_clean=1
@@ -103,10 +101,12 @@ while IFS= read -r branch; do
   if [ "$should_clean" -eq 1 ]; then
     clean_count=$(( clean_count + 1 ))
 
-    # Check for associated worktree
-    local wt_path=""
-    if [ -n "$local_issue" ] && [ -d "$worktree_root/issue-${local_issue}" ]; then
-      wt_path="$FORGE_WORKTREE_ROOT/issue-${local_issue}/"
+    # Associated worktree, wherever it lives (absolute path)
+    wt_path="$(forge_worktree_for_branch "$branch")"
+    if [ "$wt_path" = "$repo_root" ]; then
+      _forge_warn "$branch is checked out in the main worktree; switch branches first. Skipping."
+      clean_count=$(( clean_count - 1 ))
+      continue
     fi
 
     printf '  %-40s  %s' "$branch" "$reason" >&2
@@ -148,15 +148,19 @@ _forge_log ""
 _forge_log "Cleaning up..."
 
 cleaned=0
-while IFS='|' read -r branch issue_n wt_path; do
+while IFS='|' read -r branch _issue_n wt_path; do
   [ -z "$branch" ] && continue
 
   # Remove worktree first (if exists)
   if [ -n "$wt_path" ]; then
-    local full_wt="$repo_root/$wt_path"
-    if [ -d "$full_wt" ]; then
+    if [ -d "$wt_path" ]; then
+      # Never discard uncommitted work, even with --force.
+      if [ -n "$(git -C "$wt_path" status --porcelain 2>/dev/null)" ]; then
+        _forge_warn "worktree $wt_path has uncommitted changes — keeping it and branch $branch"
+        continue
+      fi
       _forge_log "  Removing worktree: $wt_path"
-      git worktree remove "$full_wt" --force 2>/dev/null || {
+      git worktree remove "$wt_path" --force 2>/dev/null || {
         _forge_warn "Failed to remove worktree $wt_path — remove manually"
       }
     fi

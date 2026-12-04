@@ -15,8 +15,9 @@ Every project has a default board with "Open" and "Closed" lists.
 Create label-based lists to mirror the priority workflow:
 
 ```bash
-# Create board lists (via web UI or API)
-glab board list
+# glab has no board subcommand; use the REST API
+glab api projects/:id/boards
+glab api -X POST projects/:id/boards/BOARD_ID/lists -F label_id=LABEL_ID
 ```
 
 Recommended lists:
@@ -145,7 +146,7 @@ cleanup:
     - if: $CI_PIPELINE_SOURCE == "schedule"
   script:
     - |
-      glab mr list --state merged --output json | \
+      glab mr list --merged --output json | \
         python3 -c "import json,sys; [print(mr['source_branch']) for mr in json.load(sys.stdin)]"
 ```
 

@@ -14,8 +14,30 @@ This reference documents the mapping, gaps, and escape hatches.
 | anything else | `unknown` | (error) |
 
 Self-hosted GitLab instances are detected by the `gitlab.` pattern in the
-URL (e.g., `gitlab.mycompany.com`). Self-hosted GitHub Enterprise is also
-matched by the `github.com` pattern if the remote uses that domain.
+URL (e.g., `gitlab.mycompany.com`). For a host whose name does not say
+`github`/`gitlab`, set `FORGE_TYPE_OVERRIDE=github` or `FORGE_TYPE_OVERRIDE=gitlab`.
+
+## glab rules the library relies on (verified with glab 1.92)
+
+- **No `--jq` on `glab api`.** Pipe into `jq` instead (`_forge_jq`). `jq` is
+  therefore required for GitLab; `gh` has a built-in `--jq`/`-q`.
+- **Never pass `--opened` to `glab issue list`.** Open is the default; the flag
+  is deprecated and glab prints the deprecation notice on **stdout**, which
+  corrupts `--output json`.
+- **`glab mr list` has no `--state`.** Use `--merged`, `--closed`, `--all`.
+- **`glab label create` takes the name only via `--name`.** A positional name
+  fails. `glab label list` paginates at 30, so existence checks use
+  `glab api --paginate 'projects/:id/labels?per_page=100'`.
+- **Always pass `--yes`** to `glab issue create`, `glab mr create` and
+  `glab mr merge`; otherwise they prompt and a non-interactive agent hangs.
+  `--no-editor` does not prevent the prompt.
+- **`--assignee` on `glab issue update` replaces** existing assignees unless the
+  name is prefixed with `+`. It needs a real username; the library resolves
+  `@me` via `glab api user`.
+- **Parse JSON with jq, not sed.** GitLab objects nest keys with the same name
+  (`author.state`, `milestone.title`), so a greedy regex returns the wrong one.
+- **`glab mr merge` defaults to `--auto-merge`**: with a running pipeline it
+  schedules the merge instead of merging immediately.
 
 ## Command mapping
 
@@ -23,32 +45,32 @@ matched by the `github.com` pattern if the remote uses that domain.
 
 | Operation | `forge.sh` function | `gh` command | `glab` command |
 |---|---|---|---|
-| Create | `forge_issue_create` | `gh issue create --title --body --label --assignee` | `glab issue create --title --description --label --assignee --no-editor` |
-| List | `forge_issue_list` | `gh issue list --state --label --assignee --limit --json` | `glab issue list --opened/--closed --label --assignee --per-page --output json` |
+| Create | `forge_issue_create` | `gh issue create --title --body --label --assignee` | `glab issue create --title --description --label --assignee --yes` |
+| List | `forge_issue_list` | `gh issue list --state --label --assignee --limit --json` | `glab issue list [--closed\|--all] --label --assignee --per-page --output json` |
 | View | `forge_issue_view` | `gh issue view N --json` | `glab issue view N --output json` |
 | Close | `forge_issue_close` | `gh issue close N [--comment]` | `glab issue close N` (comment via separate `note`) |
 | Comment | `forge_issue_comment` | `gh issue comment N --body` | `glab issue note N --message` |
-| Assign | `forge_issue_assign` | `gh issue edit N --add-assignee` | `glab issue update N --assignee` |
+| Assign | `forge_issue_assign` | `gh issue edit N --add-assignee` | `glab issue update N --assignee +USER` |
 | Label | `forge_issue_label` | `gh issue edit N --add-label` | `glab issue update N --label` |
 
 ### Pull Requests / Merge Requests
 
 | Operation | `forge.sh` function | `gh` command | `glab` command |
 |---|---|---|---|
-| Create | `forge_pr_create` | `gh pr create --title --body --base [--draft]` | `glab mr create --title --description --target-branch [--draft] --no-editor` |
-| List | `forge_pr_list` | `gh pr list --state --head --json` | `glab mr list --state --source-branch --output json` |
+| Create | `forge_pr_create` | `gh pr create --title --body --base [--draft]` | `glab mr create --title --description --target-branch --source-branch [--draft] --yes` |
+| List | `forge_pr_list` | `gh pr list --state --head --json` | `glab mr list [--merged\|--closed\|--all] --source-branch --output json` |
 | View | `forge_pr_view` | `gh pr view N --json` | `glab mr view N --output json` |
 | Status | `forge_pr_status` | `gh pr list --head BRANCH --state all --json` | `glab mr list --source-branch BRANCH --all --output json` |
-| PR number | `forge_pr_number` | `gh pr list --head BRANCH --json number -q` | JSON parsing from `glab mr list` |
-| Merge | `forge_pr_merge` | `gh pr merge N --squash/--rebase [--delete-branch]` | `glab mr merge N [--squash] [--remove-source-branch]` |
-| Link issue | `forge_pr_link_issue` | Appends `Closes #N` to PR body | Manual (commit message or MR description) |
+| PR number | `forge_pr_number` | `gh pr list --head BRANCH --json number -q` | `glab mr list ... --output json \| jq '.[0].iid'` |
+| Merge | `forge_pr_merge` | `gh pr merge N --squash/--rebase [--delete-branch]` | `glab mr merge N --yes [--squash\|--rebase] [--remove-source-branch]` |
+| Link issue | `forge_pr_link_issue` | Appends `Closes #N` to PR body | `glab mr update N --description` (appends `Closes #N`) |
 
 ### Labels
 
 | Operation | `forge.sh` function | `gh` command | `glab` command |
 |---|---|---|---|
-| Create (idempotent) | `forge_label_ensure` | `gh label create NAME --color --description` | `glab label create NAME --color --description` |
-| List | (via CLI directly) | `gh label list --json name` | `glab label list` |
+| Create (idempotent) | `forge_label_ensure` | `gh label create NAME --color --description` | `glab label create --name NAME --color --description` |
+| List | (via CLI directly) | `gh label list --json name` | `glab api --paginate 'projects/:id/labels?per_page=100'` |
 
 ### Discussions
 
@@ -60,7 +82,7 @@ matched by the `github.com` pattern if the remote uses that domain.
 
 | Operation | `forge.sh` function | `gh` command | `glab` command |
 |---|---|---|---|
-| List | `forge_project_view` | `gh project list` | `glab board list` |
+| List | `forge_project_view` | `gh project list` | `glab api projects/:id/boards` (glab has no `board` command) |
 
 ## Key differences to be aware of
 
@@ -84,12 +106,14 @@ The `forge_pr_status` function normalizes to: `open`, `merged`, `closed`, `none`
 ### Assignee
 
 - GitHub: `@me` works as a shortcut for the authenticated user
-- GitLab: `@me` may not work in older `glab` versions; use actual username
+- GitLab: `glab issue list --assignee @me` works; write commands need the
+  real username (the library resolves `@me` itself)
 
 ### JSON output
 
 - GitHub: `--json field1,field2` with `-q` for jq-like queries
-- GitLab: `--output json` (returns full object, no field selection)
+- GitLab: `--output json` (returns full object, no field selection) — filter
+  with `jq`
 
 ## Escape hatches
 
