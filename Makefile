@@ -1,4 +1,4 @@
-.PHONY: sync sync-check add-vendor kanban add-todo start-todo promote-todo sweep-inbox docs-serve docs-build docs-deploy test-skill test-mkdocs-skill test-source-sync test-vectorbt-skill test-nautilus-trader-skill test-superproject-skill marketplace native-marketplace-smoke native-claude-smoke native-codex-smoke lint-frontmatter validate install-hooks
+.PHONY: sync sync-check add-vendor kanban add-todo start-todo promote-todo sweep-inbox docs-serve docs-build docs-deploy test-skill test-mkdocs-skill test-source-sync test-vectorbt-skill test-nautilus-trader-skill test-superproject-skill test-living-architecture-skill architecture-serve architecture-validate architecture-build architecture-readme marketplace native-marketplace-smoke native-claude-smoke native-codex-smoke lint-frontmatter validate install-hooks
 
 SYSTEM_BASH ?= /bin/bash
 TEST_GIT_CONFIG_GLOBAL ?= /dev/null
@@ -125,3 +125,30 @@ test-nautilus-trader-skill:
 # Offline superproject-workspace fixtures: throwaway local superprojects and bare remotes.
 test-superproject-skill:
 	GIT_CONFIG_GLOBAL=$(TEST_GIT_CONFIG_GLOBAL) python3 -m unittest discover -s skills/local/superproject-workspace/tests -v
+
+# Offline living-architecture fixtures: throwaway git repos, no LikeC4 needed.
+test-living-architecture-skill:
+	GIT_CONFIG_GLOBAL=$(TEST_GIT_CONFIG_GLOBAL) python3 -m unittest discover -s skills/local/living-architecture/tests -v
+
+# This repo's own LikeC4 model (architecture/). Needs Node >= 22.23.3.
+# Pages serves the docs site at /agent-skills/, the viewer at /agent-skills/architecture/;
+# hash history keeps deep links working (Pages only serves the root 404.html).
+LIKEC4 ?= npx -y likec4@1.61.1
+ARCH_AUDIT = python3 skills/local/living-architecture/scripts/arch_audit.py --model architecture \
+	--expect 'skills/*' --expect '.github/workflows/*'
+ARCH_BASE ?= /agent-skills/architecture/
+
+architecture-serve:
+	$(LIKEC4) start architecture
+
+architecture-validate:
+	$(LIKEC4) validate architecture
+	$(ARCH_AUDIT)
+	$(LIKEC4) export markdown architecture
+	git diff --exit-code -- architecture/README.md || { echo "architecture/README.md is stale: run make architecture-readme and commit" >&2; exit 1; }
+
+architecture-build:
+	$(LIKEC4) build architecture --use-hash-history --base $(ARCH_BASE) --title 'agent-skills architecture' -o site/architecture
+
+architecture-readme:
+	$(LIKEC4) export markdown architecture

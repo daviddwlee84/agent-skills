@@ -1,0 +1,49 @@
+// Starter specification. Rename kinds to the vocabulary your team already uses;
+// keep the status / evidence tags (see references/evidence-and-status.md).
+specification {
+  element actor {
+    style {
+      shape person
+      color green
+    }
+  }
+  element system
+  element external {
+    style {
+      color muted
+    }
+  }
+  element service
+  element library
+  element job
+  element datastore {
+    style {
+      shape storage
+    }
+  }
+  element queue {
+    style {
+      shape queue
+    }
+  }
+  element ui {
+    style {
+      shape browser
+    }
+  }
+
+  deploymentNode environment
+  deploymentNode node
+
+  // implementation status: proposed -> in-progress -> (implemented) -> verified -> deployed
+  tag proposed
+  tag in-progress
+  tag verified
+  tag deployed
+  // evidence status: declared | static | runtime | inferred | unknown
+  tag declared
+  tag static
+  tag runtime
+  tag inferred
+  tag unknown
+}

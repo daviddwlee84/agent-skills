@@ -223,6 +223,8 @@ top in an explicit order (the prefix shows in the header via
 | `03-infra-and-docs` | `03 Infra And Docs` | 3rd |
 | `04-ml-workflow` | `04 Ml Workflow` | 4th |
 | `05-notebooks` | `05 Notebooks` | 5th |
+| `06-python-project` | `06 Python Project` | 6th |
+| `07-workspace-architecture` | `07 Workspace Architecture` | 7th |
 | *(everything else)* | *(kebabToTitle)* | A→Z, after all `NN-` groups |
 
 !!! warning "The `NN-` prefixes are intentional, not typos"

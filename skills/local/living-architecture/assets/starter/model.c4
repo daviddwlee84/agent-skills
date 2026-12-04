@@ -1,0 +1,54 @@
+// Replace with the real system. Every element that maps to code carries a
+// `source` anchor (repo-relative path, or `repoName:path` in a multi-repo
+// model) and the commit at which someone last confirmed it (`checked_rev`).
+model {
+  user = actor 'User'
+
+  app = system 'Example app' {
+    description 'What this system is for, in one line'
+
+    web = ui 'Web client' {
+      technology 'TypeScript'
+      metadata {
+        source 'web'
+      }
+    }
+    api = service 'API' {
+      technology 'Python'
+      metadata {
+        source 'services/api'
+      }
+    }
+    worker = job 'Background worker' {
+      metadata {
+        source 'services/worker'
+      }
+    }
+    db = datastore 'Primary database' {
+      metadata {
+        source 'migrations'
+      }
+    }
+    events = queue 'Event queue' {
+      #declared
+      description 'Declared in config; no runtime evidence yet'
+    }
+  }
+
+  payments = external 'Payment provider'
+
+  user -> app.web 'uses'
+  app.web -> app.api 'calls' {
+    technology 'HTTPS/JSON'
+  }
+  app.api -> app.db 'reads/writes'
+  app.api -> app.events 'publishes' {
+    #static
+  }
+  app.events -> app.worker 'delivers' {
+    #inferred
+  }
+  app.worker -> payments 'charges' {
+    #unknown
+  }
+}

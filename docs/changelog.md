@@ -6,6 +6,15 @@ file curates the milestones.
 
 ## Unreleased
 
+- New `living-architecture` skill: a LikeC4 architecture model kept next to
+  the code (starter template, modeling/evidence conventions, multi-repo
+  anchors, `diff` proposals) plus `arch_audit.py`, a stdlib audit of source
+  anchors against git. This repo dogfoods it in `architecture/`; the viewer is
+  published at `/architecture/` beside the docs site.
+- New pinned group `07-workspace-architecture` installs `superproject-workspace`
+  and `living-architecture` together; `superproject-workspace` moved out of
+  `version-control` (whose install id is unchanged).
+
 - `superproject-workspace` 0.3.0: `new`/`add` create a workspace and add
   children from zero; a pointer-only home repo mode (`[repo]` entries in
   `.superproject`, clone on demand) beside the recommended submodule mode;

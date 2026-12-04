@@ -196,15 +196,26 @@
     },
     {
       "name": "version-control",
-      "description": "Git and forge workflows: offline git discipline (Conventional Commits, AI provenance, linear history, SemVer), issue-driven GitHub/GitLab development (Issues as backlog, worktree-per-issue, auto-cleanup), and multi-repo workspaces (submodule superproject or pointer home repo, task worktrees, repair)",
+      "description": "Git and forge workflows: offline git discipline (Conventional Commits, AI provenance, linear history, SemVer) and issue-driven GitHub/GitLab development (Issues as backlog, worktree-per-issue, auto-cleanup). Multi-repo workspaces moved to 07-workspace-architecture",
       "category": "Engineering",
-      "tags": ["git", "commits", "ai-provenance", "branching", "worktree", "semver", "conventional-commits", "github", "gitlab", "issues", "forge", "submodules", "superproject", "home-repo", "multi-repo"],
+      "tags": ["git", "commits", "ai-provenance", "branching", "worktree", "semver", "conventional-commits", "github", "gitlab", "issues", "forge"],
       "source": "./",
       "strict": false,
       "skills": [
         "./local/git-workflow",
-        "./local/forge-native-dev",
-        "./local/superproject-workspace"
+        "./local/forge-native-dev"
+      ]
+    },
+    {
+      "name": "07-workspace-architecture",
+      "description": "See and steer a codebase or multi-repo workspace as a whole: submodule superproject / pointer home repo with policy-driven pins, task worktrees and repair, plus a living LikeC4 architecture model (one model, many views, static viewer, source anchors and a drift audit)",
+      "category": "Engineering",
+      "tags": ["multi-repo", "submodules", "superproject", "home-repo", "worktree", "architecture", "likec4", "c4", "diagrams", "drift"],
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./local/superproject-workspace",
+        "./local/living-architecture"
       ]
     },
     {
