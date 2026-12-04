@@ -71,14 +71,19 @@ files or multiple skills are present.
    # Example: migrate a P2 item
    bash scripts/forge-issue.sh create \
      --title "Try Rspress for docs" \
-     --body "Evaluate AI-native docs framework alternative.
+     --body "Docs build takes 4 min on CI (run linked). Done when: we know whether Rspress builds this site faster, with numbers.
 
    Migrated from TODO.md P? lane." \
      --label "backlog" --label "priority/P3"
    ```
 
+   Carry over the facts and the done-when only. A TODO line or backlog doc
+   often holds a design nobody tested; leave that in the file and link it. See
+   [`issue-content.md`](issue-content.md).
+
 3. **For `backlog/*.md` research docs**:
    - Keep the files; link relevant evidence from an existing Issue/PR if useful.
+   - Do not paste an options table or an untested decision into an issue body.
    - Create a Discussion only for a still-open question needing asynchronous
      input. Document length alone is not a publication criterion.
 
@@ -117,6 +122,12 @@ different levels:
   changes to outer content. Child worktrees cannot be opened from inside one:
   submodules initialized there die with that worktree, and
   `superproject-workspace` refuses it.
+- **Where a cross-repo issue lives.** File it in the child where most of the
+  change lands and whose owner has to decide. Other children that need a change
+  get their own issue only if that work needs separate tracking; link them to
+  the first one rather than repeating the description. An issue in the
+  superproject is for outer content or for coordination that belongs to no
+  single child.
 - **superproject-workspace** handles pointer policy, child worktrees under
   `.worktrees/<child-path>/<branch>`, multi-child task worktrees under
   `.worktrees/_tasks/<task>/<child-path>`, and the preflighted bump commit that

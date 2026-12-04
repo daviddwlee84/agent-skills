@@ -75,7 +75,7 @@ issue. The agent creates a PR automatically.
 # Create an issue tagged for agent work
 bash scripts/forge-issue.sh create \
   --title "Add input validation to /api/users" \
-  --body "Validate email format and password length..." \
+  --body "POST /api/users accepts an empty email and a 1-character password (201 in both cases). Done when: both requests return 422 with a field-level error." \
   --label "agent-task" --assignee "@copilot"
 ```
 
@@ -117,7 +117,11 @@ This is a hook point — the actual agent invocation depends on your setup
 
 ## Pattern 5: Progress reporting in issue comments
 
-For long-running agent tasks, post progress updates to the issue:
+For long-running agent tasks, post progress updates to the issue. A plan
+posted here is the implementer's own, written when the work starts and after
+reading the code. That is different from a design written into the issue body
+by whoever filed it, which
+[`issue-content.md`](issue-content.md) rules out.
 
 ```bash
 # At the start of work
@@ -184,11 +188,18 @@ This project uses GitHub/GitLab Issues as the canonical backlog.
 - To clean up: `bash scripts/forge-cleanup.sh`
 - To check what's assigned: `bash scripts/forge-issue.sh list --assignee @me`
 - Post meaningful milestones/blockers to the existing issue, not every experiment.
+- Issue bodies record observed facts and an observable done-when; no proposed
+  solution or unverified root cause. Unverified ideas go in a comment starting
+  with `Unverified:`.
 - PRs are review gates; link an Issue when there is one.
 <!-- forge-native-dev:guidance (end) -->
 ```
 
 ## Anti-patterns
+
+- **Don't file an issue with the design already in it.** The implementer
+  cannot tell an untested suggestion from a requirement. See
+  [`issue-content.md`](issue-content.md).
 
 - **Don't create issues AND TODO.md entries for the same item.** Pick one
   system per project.

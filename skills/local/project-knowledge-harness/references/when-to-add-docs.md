@@ -8,7 +8,9 @@ Add a backlog doc when **any** apply:
 - Captures paused troubleshooting **that you intend to fix later** (preserve
   the error trace + root-cause analysis before context evaporates)
 - Multiple options were considered (record trade-offs, not only the winner)
-- `L` or `XL` effort (architectural; needs design before code)
+- `L` or `XL` effort (architectural; record the facts, constraints, and open
+  questions first — the design itself is decided when the work starts, not
+  months ahead in this doc)
 
 `S` items rarely need a backlog doc — a file path in the TODO line is usually
 enough.

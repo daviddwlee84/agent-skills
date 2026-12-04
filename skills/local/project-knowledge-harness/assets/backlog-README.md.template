@@ -26,7 +26,8 @@ Add a `backlog/<slug>.md` file when **any** of these apply:
   before it evaporates)
 - Multiple options were considered (record the trade-offs, not just the winner)
 - An external blocker exists (waiting on upstream release, host availability)
-- The implementation is `[L]` or `[XL]` (architectural; needs design before code)
+- The implementation is `[L]` or `[XL]` (architectural; record known facts,
+  constraints, and open questions — leave the design to when the work starts)
 
 `[S]` items rarely need a doc unless there's surprising context.
 

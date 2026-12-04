@@ -85,9 +85,14 @@ warns and skips the bridge.
 ## Hosted trackers (GitHub Issues, Projects, Linear)
 
 - Use them when people outside the repo need to file or watch work: users
-  of a published package, other teams, or a cross-repo roadmap. Keep
-  research and pitfalls in the repo anyway, and link to them from the
-  issue.
+  of a published package, other teams, or a cross-repo roadmap. Also use them
+  when the same backlog is worked from several machines or by several
+  contributors: an issue is visible everywhere without a pull, and a PR gives
+  the work a review gate. Keep research and pitfalls in the repo anyway, and
+  link to them from the issue.
+- When Issues become the backlog, they replace the active `TODO.md` lanes
+  rather than sitting next to them. The `forge-native-dev` skill covers that
+  workflow, including what an issue body should and should not contain.
 - Use the same one-way rule. A `TODO.md` line may cite `gh#123` because that
   id resolves from any clone. Do not mirror descriptions in both places, and
   do not add a bidirectional sync bot.

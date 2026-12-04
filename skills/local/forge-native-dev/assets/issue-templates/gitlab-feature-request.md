@@ -1,21 +1,21 @@
-## Summary
+## Problem
 
-A clear, one-line description of the feature.
+The current situation and who it affects. Describe what is observed today,
+not the change you have in mind.
 
-## Motivation
+## Evidence
 
-Why is this feature needed? What problem does it solve?
+Verbatim output, measurements, or links to the requests and threads behind
+this. Mark anything you could not confirm as "not confirmed".
 
-## Proposed Solution
+## Done when
 
-Describe the solution you'd like. Be as specific as possible.
-
-## Alternatives Considered
-
-Any alternative solutions or features you've considered.
+The observable result that means this is finished. Describe the outcome, not
+the steps or the implementation.
 
 ## Additional Context
 
-Mockups, examples from other tools, or any other context.
+Constraints someone has already decided (say who). Leave out solution ideas
+that nobody has verified.
 
 /label ~"type/feature"

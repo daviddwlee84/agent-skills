@@ -18,7 +18,7 @@ Custom-authored, curated to this repo's conventions (see
 
 | Skill | One-line | Detailed page |
 |---|---|---|
-| [`project-knowledge-harness`](project-knowledge-harness.md) | TODO + backlog + pitfalls structure with a bundled validator/init/promote toolkit | [docs](project-knowledge-harness.md) |
+| [`project-knowledge-harness`](project-knowledge-harness.md) | Local-first, offline project memory: TODO + backlog + pitfalls structure with a bundled validator/init/promote toolkit | [docs](project-knowledge-harness.md) |
 | [`quantatitive-factor-researcher`](quantatitive-factor-researcher.md) | Quantitative factor research persona for Python-based strategy work | [docs](quantatitive-factor-researcher.md) |
 | [`vectorbt`](vectorbt.md) | OSS/PRO library development, XDG documentation synchronization, and optional MCP | [docs](vectorbt.md) |
 | [`nautilus-trader`](nautilus-trader.md) | v1 Cython / v2 Rust-PyO3 generation detection, version-matched docs cache, event-driven backtests, and live-trading gates | [docs](nautilus-trader.md) |
@@ -34,6 +34,7 @@ Custom-authored, curated to this repo's conventions (see
 | [`mlflow-tracking`](mlflow-tracking.md) | Generic MLflow skill — sqlite + `mlflow ui`, vendored PostgreSQL + MinIO docker stack, LLM tracing, registry, autolog | [docs](mlflow-tracking.md) |
 | [`agent-history-hygiene`](agent-history-hygiene.md) | Commit transcripts/plans with feature diffs, derive staged harness/model provenance, bootstrap secret scanning, and apply rotate-first leak remediation | [docs](agent-history-hygiene.md) |
 | [`git-workflow`](git-workflow.md) | Scale-aware Git workflow with English Conventional Commits, cross-harness AI provenance, linear history, worktrees, SemVer, and commit validation | [docs](git-workflow.md) |
+| [`forge-native-dev`](forge-native-dev.md) | Right-sized GitHub/GitLab workflow — scope gate before any ticket, fact-only issue bodies, issue-linked worktrees, PR review gate, cleanup after merge | [docs](forge-native-dev.md) |
 | [`superproject-workspace`](superproject-workspace.md) | Set up and keep a multi-repo workspace on track — a git-submodule superproject (recommended: per-child track/pin/lazy policy, lag/drift status, preflighted one-commit bumps, scheduled bump PRs) or a pointer-only home repo; `new`/`add`, child and cross-repo task worktrees, `repair` for orphaned worktrees, repo map, audit/adopt | [docs](superproject-workspace.md) |
 | [`pueue-job-queue`](pueue-job-queue.md) | Drive Nukesor/pueue for queued/parallel/scheduled shell jobs; submit-one + DAG submitter + JSON-summary waiter; observed pueue 4.0.2 schema | [docs](pueue-job-queue.md) |
 | [`slurm-hpc`](slurm-hpc.md) | Portable Slurm know-how — sbatch skeleton, resource requests, job chaining (`--dependency=afterok` + the DependencyNeverSatisfied trap), and what actually fences GPU VRAM (shard vs MPS vs MIG) | [docs](slurm-hpc.md) |

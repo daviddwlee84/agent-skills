@@ -54,7 +54,8 @@ Add a `backlog/<slug>.md` companion doc when the item meets any of:
 - captures a paused troubleshooting session that you intend to fix later
   (preserve the error trace + root cause analysis before context evaporates)
 - weighs multiple options (record trade-offs, not only the winner)
-- is `[L]` or `[XL]` (architectural; needs design before code)
+- is `[L]` or `[XL]` (architectural; record known facts, constraints, and open
+  questions — leave the design to when the work starts)
 
 `[S]` items rarely need a backlog doc — a file path in the `TODO.md` line is
 usually enough. See [`backlog/README.md`](backlog/README.md) for the full

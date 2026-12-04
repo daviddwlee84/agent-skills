@@ -128,6 +128,7 @@ nav:
           - mlflow-tracking: skills/mlflow-tracking.md
           - agent-history-hygiene: skills/agent-history-hygiene.md
           - git-workflow: skills/git-workflow.md
+          - forge-native-dev: skills/forge-native-dev.md
           - superproject-workspace: skills/superproject-workspace.md
           - pueue-job-queue: skills/pueue-job-queue.md
           - slurm-hpc: skills/slurm-hpc.md

@@ -13,6 +13,12 @@
 [`project-knowledge-harness` 的 `init.sh`](../skills/project-knowledge-harness.md)
 的 project。
 
+!!! note "Local-first 工作流程"
+    這是 backlog 放在 `TODO.md` 的專案所用的檔案式流程。這個 repo 本身現在用
+    GitHub Issues 追蹤進行中的工作（見
+    [`forge-native-dev`](../skills/forge-native-dev.md)），`TODO.md` 只剩
+    `## Done` 紀錄。下面 `backlog/` 與 `pitfalls/` 的部分兩種做法都適用。
+
 ## 三種新增 TODO 的方式
 
 | 方式 | 適用情境 | 驗證 |

@@ -66,7 +66,7 @@ Do not create an Issue just because `forge-worktree.sh` takes an issue number.
 
 ### Durable backlog or team coordination
 
-1. Reuse/create an Issue with an owner or clear acceptance criteria.
+1. Reuse/create an Issue with an owner or a clear, observable done-when.
 2. Use the issue-linked worktree lifecycle when ready.
 3. Update the Issue for meaningful milestones, blockers, or changed decisions.
 4. Publish the PR when authorized, review, merge, and clean up.
@@ -91,7 +91,9 @@ retroactively for a decision already settled in the conversation.
 
 ### Keep one primary record
 
-Keep issue bodies concise and actionable. Detailed benchmarks and trade-offs
+Keep issue bodies short and factual: what was observed and what done looks
+like, with no solution nobody has verified (see
+[`issue-content.md`](issue-content.md)). Detailed benchmarks and trade-offs
 can remain in a local research document linked from an existing Issue or PR.
 Do not mirror every document to Discussions, and do not create both surfaces
 merely because a task contains research and code.
@@ -102,7 +104,8 @@ Only migrate when the user has chosen a new canonical backlog, not merely
 because local notes exist alongside forge tooling.
 
 1. Triage outstanding actionable TODO items into Issues; do not recreate
-   completed work or every speculative thought as a ticket.
+   completed work or every speculative thought as a ticket. Bring across the
+   facts and the done-when, not a design that was written down but never tested.
 2. Keep `backlog/` research docs; link from a relevant Issue if needed. Create a
    Discussion only for a still-open question needing asynchronous input, not
    based on document length.

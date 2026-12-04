@@ -19,7 +19,7 @@ Two orthogonal axes prevent the "important but unimplementable" trap.
 - `S` — under an hour
 - `M` — half day
 - `L` — multi-day
-- `XL` — architectural; design doc required before code
+- `XL` — architectural; write down what is known (facts, constraints, open questions) before code
 
 ## Useful combinations
 

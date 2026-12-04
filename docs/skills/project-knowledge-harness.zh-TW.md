@@ -182,9 +182,12 @@ scripts/start-todo.sh --title "<substring>"   # 建立或沿用 issue，然後 t
 
 ## 這個 repo 怎麼把 skill 用在自己身上
 
-repo 自己的 [`TODO.md`](https://github.com/daviddwlee84/agent-skills/blob/main/TODO.md)、
-[`backlog/`](../../backlog/) (有資料時)、[`pitfalls/`](../../pitfalls/)
-(有資料時)、以及 [`scripts/`](../../scripts/) 中的 `todo-kanban.sh` /
-`promote-todo.sh` 是 harness 套用在實際 project 上的活範例。
+這個 repo 一開始用完整的 harness，後來把進行中的 backlog 移到 GitHub Issues
+（見 [`forge-native-dev`](forge-native-dev.md)），因為工作分散在多台機器，而且都
+走 PR。目前仍在用的部分：[`backlog/`](../../backlog/) 放調查筆記、
+[`pitfalls/`](../../pitfalls/)，以及只剩 `## Done` 紀錄、沒有進行中 lane 的
+[`TODO.md`](https://github.com/daviddwlee84/agent-skills/blob/main/TODO.md)。
+[`scripts/`](../../scripts/) 中的 `todo-kanban.sh` / `promote-todo.sh` 仍保留，
+作為 skill 自己的工具。
 [`make kanban`](https://github.com/daviddwlee84/agent-skills/blob/main/Makefile)
 target 包裝 validator/renderer。

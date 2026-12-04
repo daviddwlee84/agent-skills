@@ -23,6 +23,7 @@ Surfaces, separated by the question they answer:
 | Surface | Question it answers |
 |---|---|
 | `references/issue-driven-workflow.md` | "Why issues over local TODO.md?" |
+| `references/issue-content.md` | "What goes in the issue body, and what stays out?" |
 | `references/forge-abstraction.md` | "What `gh` command maps to what `glab` command?" |
 | `references/agent-patterns.md` | "How do I wire agents to work from issues?" |
 | `references/coexistence.md` | "I have git-workflow / PKH installed too — which wins?" |
@@ -140,27 +141,43 @@ for the full gh/glab mapping.
 ### 2. Capture durable work as Issues (when warranted)
 
 Apply the scope gate first. For a requested or justified shared backlog item,
-reuse an existing Issue or create one with concise acceptance criteria and
-appropriate labels. Do not retrospectively create tickets for a small change
-already completed in this session merely to fill out the lifecycle.
+reuse an existing Issue or create one with appropriate labels. Do not
+retrospectively create tickets for a small change already completed in this
+session merely to fill out the lifecycle.
+
+**Writing the issue body.** The issue is the input for whoever does the work,
+often an agent, and that reader treats everything in it as a requirement:
+
+- Record what was observed: verbatim errors, how to reproduce, who is affected,
+  links to evidence. Mark anything unconfirmed as "not confirmed".
+- Do not write a proposed solution, an implementation plan, files to change, or
+  a root cause nobody verified. An approach belongs in the body only when
+  someone has already decided it; then state it as a constraint and say who.
+- Say what done looks like as an observable result, not as steps.
+- Keep it to one screen; link long research instead of pasting it.
+- An unverified idea worth keeping goes in a separate comment starting with
+  `Unverified:`, never in the body.
+
+Full rules, body shapes, and a worked example:
+[`references/issue-content.md`](references/issue-content.md).
 
 ```bash
 # Quick backlog item
 bash scripts/forge-issue.sh backlog \
   --title "Add pagination to search" \
-  --body "Results page loads all items; should paginate at 50." \
+  --body "Search results page renders every match at once; a 12k-result query takes 9s to paint (Chrome 131). Done when: the first results are visible in under 1s for that query." \
   --priority P3 --effort M
 
 # Bug report
 bash scripts/forge-issue.sh create \
   --title "Login redirect fails on Safari" \
-  --body "Steps to reproduce: ..." \
+  --body "Reproduce: sign in from /pricing on Safari 18. Actual: lands on /login again, console shows 'cookie blocked'. Expected: lands on /pricing." \
   --label "type/bug" --label "priority/P2"
 
 # Feature request
 bash scripts/forge-issue.sh create \
   --title "Add dark mode toggle" \
-  --body "User preference, persist in localStorage." \
+  --body "Only a light theme exists; requested in #31 and #37. Done when: a user can switch themes and the choice survives a reload." \
   --label "type/feature" --label "backlog"
 ```
 
@@ -300,8 +317,8 @@ Neither is required for a self-contained evaluation.
 | | Issue | Discussion |
 |---|---|---|
 | **Purpose** | Track an outstanding action, owner, blocker, or deliverable | Resolve an open question through ongoing shared deliberation |
-| **Body** | Concise scope and acceptance criteria; link supporting research | The decision/question and why asynchronous input is needed |
-| **Closing** | Done when its acceptance criteria are met | Answered or retained while deliberation remains useful |
+| **Body** | Observed facts and an observable done-when; link supporting research; no unverified solution | The decision/question and why asynchronous input is needed |
+| **Closing** | Closed when its done-when is met, with a one-line reason | Answered or retained while deliberation remains useful |
 
 **Promotion is conditional:** when an existing Discussion produces work that
 needs its own tracking, reuse/create an Issue and link back. If a small change
@@ -465,7 +482,12 @@ Both patterns are recognized by `forge-cleanup.sh` and `forge-status.sh`.
   `Priority/P1` are treated as different labels. Stick with lowercase.
 - **Issue templates are scaffolded, not enforced.** The init script copies
   templates into `.github/ISSUE_TEMPLATE/` or `.gitlab/issue_templates/`.
-  Users can modify or remove them.
+  Users can modify or remove them. Existing files are skipped, so a project
+  initialised earlier keeps templates with a "Proposed Solution" section until
+  you re-run with `--force` or edit them.
+- **`forge-issue.sh create` does not apply a template.** Templates only fill
+  the web form. A body passed with `--body` is used as written, so the content
+  rules have to be followed by whoever writes it.
 - **`@me`** works for `gh` everywhere and for `glab issue list --assignee`;
   `forge_issue_assign` resolves it to the real GitLab username for writes.
 - **Non-Latin issue titles** (e.g. Chinese) slugify to nothing; branches then

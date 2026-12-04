@@ -252,6 +252,15 @@ Issue. Do not create both merely because a task includes research and code, or
 retrospectively open tickets for completed small work. Local branches/worktrees
 and directly requested PRs do not require a synthetic Issue number.
 
+**Issue bodies record facts.** Write what was observed (verbatim errors,
+reproduction, who is affected, links) and an observable done-when. Do not write
+a proposed solution, an implementation plan, or an unverified root cause: the
+issue is the input for whoever implements it, and an unchecked proposal reads
+as a requirement. State an approach only when it is already decided, as a
+constraint with its source. Unverified ideas go in a separate comment starting
+with `Unverified:`. New findings are comments; do not rewrite the body. Full
+rules: `skills/local/forge-native-dev/references/issue-content.md`.
+
 **Tracked work lifecycle (when an Issue is warranted):**
 1. Start: `bash skills/local/forge-native-dev/scripts/forge-worktree.sh start <issue-number>`
 2. Work in the worktree, commit conventionally
