@@ -57,88 +57,75 @@ _forge_log ""
 _forge_log "--- Open Issues ---"
 _forge_log ""
 
-issue_args=""
-if [ "$scope" = "assigned" ]; then
-  issue_args="--assignee @me"
-fi
-
+# One "<number>\t<title>" line per open issue. Parsed with jq: GitLab says
+# "iid" where GitHub says "number", and glab has no built-in --jq.
 case "$FORGE_TYPE" in
   github)
     if [ "$scope" = "assigned" ]; then
-      issues_json="$(gh issue list --state open --assignee @me --json number,title,labels --limit 50 2>/dev/null || echo '[]')"
+      issue_rows="$(gh issue list --state open --assignee @me --limit 100 \
+        --json number,title -q '.[] | "\(.number)\t\(.title)"' 2>/dev/null || true)"
     else
-      issues_json="$(gh issue list --state open --json number,title,labels --limit 50 2>/dev/null || echo '[]')"
+      issue_rows="$(gh issue list --state open --limit 100 \
+        --json number,title -q '.[] | "\(.number)\t\(.title)"' 2>/dev/null || true)"
     fi
     ;;
   gitlab)
+    # Open is the default; --opened is deprecated and prints its notice on
+    # stdout, which corrupts the JSON.
     if [ "$scope" = "assigned" ]; then
-      issues_json="$(glab issue list --opened --assignee @me --output json --per-page 50 2>/dev/null || echo '[]')"
+      issues_json="$(glab issue list --assignee @me --output json --per-page 100 2>/dev/null || true)"
     else
-      issues_json="$(glab issue list --opened --output json --per-page 50 2>/dev/null || echo '[]')"
+      issues_json="$(glab issue list --output json --per-page 100 2>/dev/null || true)"
     fi
+    issue_rows="$(printf '%s' "${issues_json:-[]}" | _forge_jq '.[] | "\(.iid)\t\(.title)"' || true)"
     ;;
 esac
 
-# Parse issue numbers and titles (simple extraction, no jq dependency)
-issue_nums=""
-if command -v jq >/dev/null 2>&1; then
-  issue_nums="$(printf '%s' "$issues_json" | jq -r '.[].number // .[].iid' 2>/dev/null || true)"
-else
-  issue_nums="$(printf '%s' "$issues_json" | sed -n 's/.*"number":\([0-9]*\).*/\1/p' || true)"
-  if [ -z "$issue_nums" ]; then
-    issue_nums="$(printf '%s' "$issues_json" | sed -n 's/.*"iid":\([0-9]*\).*/\1/p' || true)"
-  fi
+issue_nums="$(printf '%s\n' "$issue_rows" | cut -f1 | grep -E '^[0-9]+$' || true)"
+
+if [ "$json_out" -eq 1 ]; then
+  # Machine-readable: issues with their branch and PR, nothing else.
+  printf '%s\n' "$issue_rows" | while IFS="$(printf '\t')" read -r inum ititle; do
+    [ -z "$inum" ] && continue
+    ibranch="$(git branch --list "issue/${inum}-*" "agent/issue/${inum}-*" 2>/dev/null | sed 's/^[*+ ]*//' | head -1)"
+    ipr=""
+    [ -n "$ibranch" ] && ipr="$(forge_pr_number "$ibranch" 2>/dev/null || true)"
+    jq -cn --arg n "$inum" --arg t "$ititle" --arg b "$ibranch" --arg p "$ipr" \
+      '{number: ($n|tonumber), title: $t, branch: (if $b == "" then null else $b end), pr: (if $p == "" then null else ($p|tonumber) end)}'
+  done | jq -s .
+  exit 0
 fi
 
 # Collect all issue branches
-all_issue_branches="$(git branch --list "issue/*" "agent/issue/*" 2>/dev/null | sed 's/^[* ]*//' || true)"
+# '+' marks a branch checked out in another worktree.
+all_issue_branches="$(git branch --list "issue/*" "agent/issue/*" 2>/dev/null | sed 's/^[*+ ]*//' || true)"
 
 # For each open issue, show its branch/worktree/PR
 if [ -n "$issue_nums" ]; then
-  printf '  %-6s  %-35s  %-35s  %-15s\n' "ISSUE" "TITLE" "BRANCH" "PR" >&2
+  _forge_log "  $(printf '%-6s  %-35s  %-35s  %-15s' "ISSUE" "TITLE" "BRANCH" "PR")"
 
-  while IFS= read -r inum; do
+  while IFS="$(printf '\t')" read -r inum ititle; do
     [ -z "$inum" ] && continue
+    # Truncate by character, not byte (printf %.Ns splits multibyte titles).
+    ititle="$(printf '%s' "${ititle:-?}" | jq -Rr '.[0:33]' 2>/dev/null || printf '%s' "$ititle")"
 
-    # Extract title
-    local ititle=""
-    if command -v jq >/dev/null 2>&1; then
-      ititle="$(printf '%s' "$issues_json" | jq -r ".[] | select(.number == $inum or .iid == $inum) | .title" 2>/dev/null | head -1 || true)"
-    fi
-    if [ -z "$ititle" ]; then
-      ititle="$(printf '%s' "$issues_json" | sed -n "/$inum/s/.*\"title\":\"\([^\"]*\)\".*/\1/p" | head -1 || true)"
-    fi
-    ititle="$(printf '%.35s' "${ititle:-?}")"
+    ibranch="$(printf '%s\n' "$all_issue_branches" | grep -E "^(agent/)?issue/${inum}-" | head -1 || true)"
+    [ -z "$ibranch" ] && ibranch="-"
 
-    # Find matching branch
-    local ibranch="-"
-    local match
-    match="$(printf '%s' "$all_issue_branches" | grep "issue/${inum}-" | head -1 || true)"
-    [ -n "$match" ] && ibranch="$match"
-
-    # Find worktree
-    if [ -d "$worktree_root/issue-${inum}" ]; then
-      ibranch="${ibranch}"
-    fi
-
-    # Find PR
-    local ipr="none"
+    ipr="none"
     if [ "$ibranch" != "-" ]; then
-      local pr_n
       pr_n="$(forge_pr_number "$ibranch" 2>/dev/null || true)"
-      if [ -n "$pr_n" ] && [ "$pr_n" != "null" ]; then
-        local pr_st
-        pr_st="$(forge_pr_status "$ibranch" 2>/dev/null || true)"
-        ipr="#${pr_n} (${pr_st})"
+      if [ -n "$pr_n" ]; then
+        ipr="#${pr_n} ($(forge_pr_status "$ibranch" 2>/dev/null || true))"
       fi
     fi
 
     printf '  #%-5s  %-35s  %-35s  %-15s\n' "$inum" "$ititle" "$ibranch" "$ipr"
   done <<EOF
-$issue_nums
+$issue_rows
 EOF
 else
-  _forge_log "  No open issues found${scope:+ (scope: $scope)}."
+  _forge_log "  No open issues found (scope: $scope)."
 fi
 
 # ---------------------------------------------------------------------------
@@ -153,26 +140,21 @@ orphan_count=0
 if [ -n "$all_issue_branches" ]; then
   while IFS= read -r branch; do
     [ -z "$branch" ] && continue
-
-    local bnum
     bnum="$(_forge_issue_from_branch "$branch" 2>/dev/null || true)"
     [ -z "$bnum" ] && continue
 
     # Check if this issue number is in the open issues list
-    local is_open=0
+    is_open=0
     if printf '%s' "$issue_nums" | grep -qxF "$bnum" 2>/dev/null; then
       is_open=1
     fi
 
     if [ "$is_open" -eq 0 ]; then
       orphan_count=$(( orphan_count + 1 ))
-      local pr_info="none"
-      local pr_n
+      pr_info="none"
       pr_n="$(forge_pr_number "$branch" 2>/dev/null || true)"
-      if [ -n "$pr_n" ] && [ "$pr_n" != "null" ]; then
-        local pr_st
-        pr_st="$(forge_pr_status "$branch" 2>/dev/null || true)"
-        pr_info="#${pr_n} (${pr_st})"
+      if [ -n "$pr_n" ]; then
+        pr_info="#${pr_n} ($(forge_pr_status "$branch" 2>/dev/null || true))"
       fi
       printf '  %-40s  issue #%-6s  PR: %s\n' "$branch" "$bnum" "$pr_info"
     fi
@@ -194,18 +176,14 @@ _forge_log "--- Worktrees ---"
 _forge_log ""
 
 if [ -d "$worktree_root" ]; then
-  local wt_count=0
+  wt_count=0
   for wt_dir in "$worktree_root"/issue-*/; do
     [ -d "$wt_dir" ] || continue
     wt_count=$(( wt_count + 1 ))
-
-    local wt_name
     wt_name="$(basename "$wt_dir")"
-    local wt_issue
     wt_issue="$(printf '%s' "$wt_name" | sed 's/^issue-//')"
 
     # Find branch in this worktree
-    local wt_branch
     wt_branch="$(git -C "$wt_dir" rev-parse --abbrev-ref HEAD 2>/dev/null || echo '?')"
 
     printf '  %-30s  -> %-35s  (issue #%s)\n' "$FORGE_WORKTREE_ROOT/$wt_name/" "$wt_branch" "$wt_issue"

@@ -100,19 +100,9 @@ cmd_start() {
   [ -z "$issue_num" ] && _forge_die "start requires an issue number" 1
 
   _forge_log "Fetching issue #$issue_num..."
-  local issue_json
-  issue_json="$(forge_issue_view "$issue_num" --json)"
-
-  # Extract title for slug
+  # Title via jq; a sed regex would match nested "title" keys (e.g. milestone)
   local issue_title
-  case "$FORGE_TYPE" in
-    github)
-      issue_title="$(printf '%s' "$issue_json" | sed -n 's/.*"title":"\([^"]*\)".*/\1/p' | head -1)"
-      ;;
-    gitlab)
-      issue_title="$(printf '%s' "$issue_json" | sed -n 's/.*"title":"\([^"]*\)".*/\1/p' | head -1)"
-      ;;
-  esac
+  issue_title="$(forge_issue_title "$issue_num")"
 
   if [ -z "$issue_title" ]; then
     _forge_warn "could not extract issue title; using issue number only"
@@ -121,6 +111,8 @@ cmd_start() {
 
   local slug
   slug="$(forge_slugify "$issue_title")"
+  # Non-Latin titles (e.g. Chinese) slugify to nothing; keep the branch valid.
+  [ -z "$slug" ] && slug="work"
 
   local branch_name
   if [ "$agent_prefix" -eq 1 ]; then
@@ -183,7 +175,7 @@ cmd_finish() {
   # Find the branch for this issue
   local branch_name=""
   local branches
-  branches="$(git branch --list "issue/${issue_num}-*" "agent/issue/${issue_num}-*" 2>/dev/null | sed 's/^[* ]*//')"
+  branches="$(git branch --list "issue/${issue_num}-*" "agent/issue/${issue_num}-*" 2>/dev/null | sed 's/^[*+ ]*//')"
 
   local count
   count="$(printf '%s' "$branches" | grep -c . || true)"
@@ -193,7 +185,7 @@ cmd_finish() {
   elif [ "$count" -eq 1 ]; then
     branch_name="$(printf '%s' "$branches" | head -1)"
   else
-    _forge_die "multiple branches found for issue #$issue_num:\n$branches\nPlease resolve manually." 1
+    _forge_die "multiple branches found for issue #$issue_num: $(printf '%s' "$branches" | tr '\n' ' ')— resolve manually." 1
   fi
 
   _forge_log "Finishing issue #$issue_num (branch: $branch_name)..."
@@ -206,7 +198,7 @@ cmd_finish() {
   local existing_pr
   existing_pr="$(forge_pr_number "$branch_name")"
 
-  if [ -n "$existing_pr" ] && [ "$existing_pr" != "null" ]; then
+  if [ -n "$existing_pr" ]; then
     _forge_log "PR #$existing_pr already exists for this branch."
     _forge_log ""
     case "$FORGE_TYPE" in
@@ -217,23 +209,18 @@ cmd_finish() {
   fi
 
   # Get issue title for PR title
-  local issue_title=""
-  local issue_json
-  issue_json="$(forge_issue_view "$issue_num" --json 2>/dev/null || true)"
-  if [ -n "$issue_json" ]; then
-    issue_title="$(printf '%s' "$issue_json" | sed -n 's/.*"title":"\([^"]*\)".*/\1/p' | head -1)"
-  fi
+  local issue_title
+  issue_title="$(forge_issue_title "$issue_num")"
 
   local pr_title="${issue_title:-Issue #$issue_num}"
   local pr_body="Closes #${issue_num}"
 
-  # Create PR
+  # Create PR. --head matters when finish runs outside the issue worktree.
   _forge_log "Creating PR..."
-  local pr_args="--title $(printf '%q' "$pr_title") --body $(printf '%q' "$pr_body") --base $(printf '%q' "$base_branch")"
   if [ "$draft" -eq 1 ]; then
-    forge_pr_create --title "$pr_title" --body "$pr_body" --base "$base_branch" --draft
+    forge_pr_create --title "$pr_title" --body "$pr_body" --base "$base_branch" --head "$branch_name" --draft
   else
-    forge_pr_create --title "$pr_title" --body "$pr_body" --base "$base_branch"
+    forge_pr_create --title "$pr_title" --body "$pr_body" --base "$base_branch" --head "$branch_name"
   fi
 
   _forge_log ""
@@ -255,7 +242,7 @@ cmd_list() {
 
   # Find all issue-related branches
   local branches
-  branches="$(git branch --list "issue/*" "agent/issue/*" 2>/dev/null | sed 's/^[* ]*//' || true)"
+  branches="$(git branch --list "issue/*" "agent/issue/*" 2>/dev/null | sed 's/^[*+ ]*//' || true)"
 
   if [ -z "$branches" ]; then
     _forge_log "No issue branches found."
@@ -283,7 +270,7 @@ cmd_list() {
     local pr_info="none"
     local pr_n
     pr_n="$(forge_pr_number "$branch" 2>/dev/null || true)"
-    if [ -n "$pr_n" ] && [ "$pr_n" != "null" ]; then
+    if [ -n "$pr_n" ]; then
       local pr_st
       pr_st="$(forge_pr_status "$branch" 2>/dev/null || true)"
       pr_info="#${pr_n} (${pr_st})"

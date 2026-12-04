@@ -87,7 +87,8 @@ docs-build:
 docs-deploy: docs-build
 	uv run mkdocs gh-deploy --dirty --force
 
-# Test agent-history-hygiene plus git-workflow's commit contract: pytest
+# Test agent-history-hygiene, git-workflow's commit contract, and
+# forge-native-dev's GitLab paths (stub glab; needs jq): pytest
 # (unit + corpus) + bash exit-code/metadata/message contracts. Requires
 # `uv sync --extra dev` once, plus
 # `gitleaks` on PATH for the corpus + shell tests (they skip gracefully
@@ -100,6 +101,7 @@ test-skill: test-mkdocs-skill
 	GIT_CONFIG_GLOBAL=$(TEST_GIT_CONFIG_GLOBAL) $(SYSTEM_BASH) skills/local/agent-history-hygiene/tests/test_agent_commit_metadata.sh
 	GIT_CONFIG_GLOBAL=$(TEST_GIT_CONFIG_GLOBAL) $(SYSTEM_BASH) skills/local/agent-history-hygiene/tests/test_post_session_finalize.sh
 	GIT_CONFIG_GLOBAL=$(TEST_GIT_CONFIG_GLOBAL) $(SYSTEM_BASH) skills/local/git-workflow/tests/test_check_commit_msg.sh
+	GIT_CONFIG_GLOBAL=$(TEST_GIT_CONFIG_GLOBAL) $(SYSTEM_BASH) skills/local/forge-native-dev/tests/test_forge_gitlab.sh
 
 # Isolated Zensical scaffold safety and pinned native-export tests.
 .PHONY: test-zensical-skill

@@ -131,7 +131,10 @@ bash scripts/forge-init.sh --target /path/to/project --project-name "My Project"
 ```
 
 This detects the forge, creates labels, configures git, and adds agent
-guidance to `AGENTS.md`. Read [`references/forge-abstraction.md`](references/forge-abstraction.md)
+guidance to `AGENTS.md`. The git config step sets repo-local `pull.rebase true`
+and `merge.ff only`, which change everyday `git pull`/`git merge` behavior; it
+logs the previous values. Pass `--skip-git-config` when the user has not agreed
+to that. Read [`references/forge-abstraction.md`](references/forge-abstraction.md)
 for the full gh/glab mapping.
 
 ### 2. Capture durable work as Issues (when warranted)
@@ -207,7 +210,7 @@ After PRs merge, clean up stale branches and worktrees:
 # See what's ready to clean
 bash scripts/forge-cleanup.sh --dry-run
 
-# Clean with confirmation
+# Clean with confirmation (worktrees with uncommitted changes are always kept)
 bash scripts/forge-cleanup.sh
 
 # Force (no confirmation, for scripted use)
@@ -323,6 +326,12 @@ Use labels to mirror priority and type:
 - `in-progress` — currently being worked on
 - `discussion` — not actionable work, just a topic
 
+A project may add its own dimensions (for example `area/*` for subsystems or
+`status/blocked-*` for external blockers). Create them with
+`forge_label_ensure` and list them in the project's `AGENTS.md` so every agent
+applies the same set. `forge-issue.sh backlog --priority P?` applies only
+`backlog`, leaving prioritization to triage.
+
 ## Agent guidance for issue-driven work
 
 ### Checking for work
@@ -387,9 +396,13 @@ Both patterns are recognized by `forge-cleanup.sh` and `forge-status.sh`.
 - **`scripts/forge-worktree.sh <start|finish|list> [ISSUE_NUM] [--agent] [--base BRANCH] [--draft] [--help]`**
   — the core lifecycle script.
 - **`scripts/forge-cleanup.sh [--dry-run] [--force] [--all] [--help]`**
-  — auto-cleanup merged branches + worktrees.
+  — auto-cleanup merged branches + worktrees. Finds the worktree of each
+  branch wherever it lives; never removes one with uncommitted changes.
 - **`scripts/forge-status.sh [--json] [--assigned] [--all] [--help]`**
-  — alignment dashboard.
+  — alignment dashboard; `--json` prints `[{number,title,branch,pr}]`.
+
+`tests/test_forge_gitlab.sh` exercises the GitLab paths offline against a stub
+`glab`; run it with `/bin/bash` too, since the scripts target Bash 3.2.
 - **`scripts/forge-issue.sh <create|list|view|close|comment|assign|label|backlog> [--help]`**
   — standalone issue operations.
 - **`scripts/forge-pr.sh <create|list|view|status|merge|link> [--help]`**
@@ -400,6 +413,12 @@ Both patterns are recognized by `forge-cleanup.sh` and `forge-status.sh`.
 - **`gh` / `glab` must be installed and authenticated.** The skill degrades
   to error messages without them — it does not fall back to raw git for
   forge operations. Run `gh auth status` or `glab auth status` to verify.
+  GitLab also needs **`jq`**: `glab api` has no `--jq` flag.
+- **`glab` differs from `gh` in ways that silently break naive wrappers** —
+  `--opened` writes a deprecation notice into JSON stdout, `mr list` has no
+  `--state`, `label create` needs `--name`, and create/merge commands prompt
+  without `--yes`. When calling `glab` directly, follow the rules in
+  [`references/forge-abstraction.md`](references/forge-abstraction.md#glab-rules-the-library-relies-on-verified-with-glab-192).
 - **Squash-merge orphans the source branch.** After a squashed PR, the
   branch's commits never appear on the base, so `git branch --merged`
   won't list it. `forge-cleanup.sh` handles this by checking PR status
@@ -419,8 +438,10 @@ Both patterns are recognized by `forge-cleanup.sh` and `forge-status.sh`.
 - **Issue templates are scaffolded, not enforced.** The init script copies
   templates into `.github/ISSUE_TEMPLATE/` or `.gitlab/issue_templates/`.
   Users can modify or remove them.
-- **The `@me` assignee shortcut** works in `gh` but may need the actual
-  username in older `glab` versions.
+- **`@me`** works for `gh` everywhere and for `glab issue list --assignee`;
+  `forge_issue_assign` resolves it to the real GitLab username for writes.
+- **Non-Latin issue titles** (e.g. Chinese) slugify to nothing; branches then
+  use `issue/<n>-work`. Rename the branch if a readable slug matters.
 - **After a PR merges, always create a new branch from updated main.**
   Do not reuse the merged branch (squash-merge makes its history diverge
   from main). Do not try to reopen a merged PR (GitHub does not allow it).

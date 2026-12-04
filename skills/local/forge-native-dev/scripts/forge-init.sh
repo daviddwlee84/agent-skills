@@ -119,18 +119,28 @@ if [ "$skip_labels" -eq 0 ] && [ -n "$FORGE_CLI" ]; then
   _forge_log ""
   _forge_log "--- Creating labels ---"
 
-  forge_label_ensure "priority/P1" "d73a4a" "Critical priority"
-  forge_label_ensure "priority/P2" "fbca04" "Medium priority"
-  forge_label_ensure "priority/P3" "0e8a16" "Low priority"
-  forge_label_ensure "type/bug" "d73a4a" "Bug report"
-  forge_label_ensure "type/feature" "a2eeef" "Feature request"
-  forge_label_ensure "type/chore" "e4e669" "Maintenance task"
-  forge_label_ensure "agent-task" "7057ff" "Task for AI agent"
-  forge_label_ensure "backlog" "c5def5" "Backlog item"
-  forge_label_ensure "in-progress" "0075ca" "Work in progress"
-  forge_label_ensure "discussion" "d4c5f9" "Discussion topic"
+  label_failures=0
+  while IFS='|' read -r lname lcolor ldesc; do
+    [ -z "$lname" ] && continue
+    forge_label_ensure "$lname" "$lcolor" "$ldesc" || label_failures=$(( label_failures + 1 ))
+  done <<'LABELS'
+priority/P1|d73a4a|Critical priority
+priority/P2|fbca04|Medium priority
+priority/P3|0e8a16|Low priority
+type/bug|d73a4a|Bug report
+type/feature|a2eeef|Feature request
+type/chore|e4e669|Maintenance task
+agent-task|7057ff|Task for AI agent
+backlog|c5def5|Backlog item
+in-progress|0075ca|Work in progress
+discussion|d4c5f9|Discussion topic
+LABELS
 
-  _forge_log "Labels ready."
+  if [ "$label_failures" -gt 0 ]; then
+    _forge_warn "$label_failures label(s) could not be created — check '$FORGE_CLI auth status' and your role."
+  else
+    _forge_log "Labels ready."
+  fi
 elif [ "$skip_labels" -eq 1 ]; then
   _forge_log "Skipping label creation (--skip-labels)."
 else
@@ -195,24 +205,24 @@ fi
 
 # --- Step 4: Git config ------------------------------------------------------
 
+# Always keep issue worktrees out of git, independent of --skip-git-config.
+if [ ! -f .gitignore ] || ! grep -qxF '.worktrees/' .gitignore 2>/dev/null; then
+  printf '\n# forge-native-dev worktrees\n.worktrees/\n' >> .gitignore
+  _forge_log "Added .worktrees/ to .gitignore"
+fi
+
 if [ "$skip_git_config" -eq 0 ]; then
   _forge_log ""
-  _forge_log "--- Configuring git ---"
+  _forge_log "--- Configuring git (repo-local; --skip-git-config to opt out) ---"
 
-  git config fetch.prune true
-  _forge_log "Set fetch.prune = true"
-
-  git config pull.rebase true
-  _forge_log "Set pull.rebase = true"
-
-  git config merge.ff only
-  _forge_log "Set merge.ff = only"
-
-  # Ensure .worktrees/ is gitignored
-  if [ ! -f .gitignore ] || ! grep -qF '.worktrees/' .gitignore 2>/dev/null; then
-    printf '\n# forge-native-dev worktrees\n.worktrees/\n' >> .gitignore
-    _forge_log "Added .worktrees/ to .gitignore"
-  fi
+  # pull.rebase and merge.ff change everyday git behavior, so log the previous
+  # value to make the change easy to revert with 'git config [--unset] KEY'.
+  for kv in "fetch.prune true" "pull.rebase true" "merge.ff only"; do
+    key="${kv%% *}"; val="${kv#* }"
+    old="$(git config --local --get "$key" 2>/dev/null || true)"
+    git config "$key" "$val"
+    _forge_log "Set $key = $val (was: ${old:-unset})"
+  done
 else
   _forge_log "Skipping git config (--skip-git-config)."
 fi
