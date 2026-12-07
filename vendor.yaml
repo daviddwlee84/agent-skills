@@ -106,8 +106,8 @@ skills:
       path: skills/vercel-storage
       branch: main
     last_sync:
-      date: "2026-11-02T10:40:17Z"
-      commit: "67977fdf723174f4927dd5b9292a9d04c2a821ec"
+      date: "2026-12-07T12:50:40Z"
+      commit: "9021bb729841059743fc599c9f5d91f29e5b3b89"
     series: fullstack-nextjs
   - name: supabase
     upstream:
@@ -136,8 +136,8 @@ skills:
       path: skills/web-design-guidelines
       branch: main
     last_sync:
-      date: "2026-04-24T05:18:33Z"
-      commit: "ba46938889d4e58635362fb8f618e1178ac3ec46"
+      date: "2026-12-07T12:50:42Z"
+      commit: "53b6e3ddf96b3fa83af97b1783ed805b582ad3a7"
     series: fullstack-nextjs
   - name: frontend-design
     upstream:
@@ -227,8 +227,8 @@ skills:
       path: skills/engineering/to-tickets
       branch: main
     last_sync:
-      date: "2026-10-18T10:27:55Z"
-      commit: "9e2abf8611a345efbf779aacb171cff015bcdeb6"
+      date: "2026-12-07T12:50:46Z"
+      commit: "255351f0a1d3a3a1b6fcf87200c1110f5e8c5777"
     series: engineering-fundamentals
     # Upstream renamed skills/engineering/to-issues -> to-tickets in the 2026-07
     # mattpocock/skills reorg (tracer-bullet tickets). Kept as a record of the old name.
@@ -240,8 +240,8 @@ skills:
       path: skills/engineering/improve-codebase-architecture
       branch: main
     last_sync:
-      date: "2026-11-02T10:40:24Z"
-      commit: "7739eaed7f8f3915437a8def198a6d0d7206dbc7"
+      date: "2026-12-07T12:50:47Z"
+      commit: "1429e4df7b36da88b03123bbe70dd62bb512bc18"
     series: engineering-fundamentals
   - name: triage
     upstream:
@@ -260,8 +260,8 @@ skills:
       path: skills/engineering/prototype
       branch: main
     last_sync:
-      date: "2026-08-28T04:16:57Z"
-      commit: "321658273cb1d20b76026717d027d505790106d4"
+      date: "2026-12-07T12:50:49Z"
+      commit: "328fd0e646d0e2dc2dc3ed9cbee6d88bf99be9c7"
     series: engineering-fundamentals
   - name: gstack-openclaw-office-hours
     upstream:
@@ -386,8 +386,8 @@ skills:
       path: skills/productivity/grilling
       branch: main
     last_sync:
-      date: "2026-11-02T10:40:36Z"
-      commit: "7739eaed7f8f3915437a8def198a6d0d7206dbc7"
+      date: "2026-12-07T12:50:57Z"
+      commit: "72188b29f453b07d5759c56e303e1542cb1cea92"
     series: engineering-fundamentals
   - name: domain-modeling
     upstream:
@@ -396,8 +396,8 @@ skills:
       path: skills/engineering/domain-modeling
       branch: main
     last_sync:
-      date: "2026-10-18T10:28:27Z"
-      commit: "d80fa0f4ebe0c5714af0adf8670336065233ecc6"
+      date: "2026-12-07T12:50:59Z"
+      commit: "64dedfb8f9e7fa11ecdac4d0a3d11f26feabb390"
     series: engineering-fundamentals
   - name: implement
     upstream:
@@ -406,8 +406,8 @@ skills:
       path: skills/engineering/implement
       branch: main
     last_sync:
-      date: "2026-10-18T10:28:31Z"
-      commit: "6d6a5b9072f47ee7ba1d972d8ce0ee98b7ed4394"
+      date: "2026-12-07T12:51:00Z"
+      commit: "f56ededbf47d58775d2f18985744a6b0b7b06cb9"
     series: engineering-fundamentals
   - name: code-review
     upstream:
@@ -416,8 +416,8 @@ skills:
       path: skills/engineering/code-review
       branch: main
     last_sync:
-      date: "2026-11-02T10:40:38Z"
-      commit: "7739eaed7f8f3915437a8def198a6d0d7206dbc7"
+      date: "2026-12-07T12:51:01Z"
+      commit: "793bb190af8077b579b3d0e1b6dcfc5f41c21f6f"
     series: engineering-fundamentals
   - name: wayfinder
     upstream:
@@ -426,8 +426,8 @@ skills:
       path: skills/engineering/wayfinder
       branch: main
     last_sync:
-      date: "2026-11-02T10:40:39Z"
-      commit: "7739eaed7f8f3915437a8def198a6d0d7206dbc7"
+      date: "2026-12-07T12:51:03Z"
+      commit: "e007eb33b5fe650cfbadfac8568a49e453a6204a"
     series: engineering-fundamentals
   - name: codebase-design
     upstream:
@@ -468,5 +468,5 @@ skills:
       path: skills/openui
       branch: main
     last_sync:
-      date: "2026-10-18T10:30:48Z"
-      commit: "bcd93adc9185e333bc9a83b29f7d81d67ab1935f"
+      date: "2026-12-07T12:51:10Z"
+      commit: "fd92999af2c7e87a20b9e9811210972b1ae96f44"
