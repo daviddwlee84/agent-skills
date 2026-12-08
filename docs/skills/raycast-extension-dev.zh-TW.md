@@ -66,6 +66,7 @@ Raycast 工具鏈最貴的一個事實：
 
 ## 什麼時候不該用
 
+- **獨立的原生 macOS App** —— 不依賴 Raycast 的 SwiftUI App（包含原生選單列工具）請看 [BAMA](../catalog/skill-collections.md#bama)。
 - **Raycast Script Commands** —— 不同 repo，沒有 manifest，也沒有 React。
 - **一般 React/TSX 品質** → `react-best-practices`。
 - **被包的那個 CLI 本身的語意** → 該工具自己的 skill，或它的 `--help`。

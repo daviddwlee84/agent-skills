@@ -71,6 +71,7 @@ had to be skipped for a missing tool (skipped is never reported as passed).
 
 ## When it doesn't
 
+- **Standalone native macOS apps** — see [BAMA](../catalog/skill-collections.md#bama) for SwiftUI apps that run outside Raycast, including native menu bar utilities.
 - **Raycast Script Commands** — a separate repo, no manifest, no React.
 - **Generic React/TSX quality** → `react-best-practices`.
 - **The wrapped CLI's own semantics** → that tool's skill, or its `--help`.

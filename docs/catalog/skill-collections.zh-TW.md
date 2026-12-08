@@ -61,6 +61,19 @@ vendored（特定 skill 精選 (cherry-picked) 進
 | Awesome Finance Skills | [`RKiding/Awesome-finance-skills`](https://github.com/RKiding/Awesome-finance-skills) | `wishlist` | [Finance](domains/finance.md) | 8 個即插即用 finance skill（news、stock data、sentiment、forecasting、signal tracking、viz、reporting、web search）。 |
 | AI Research Skills library | [`Orchestra-Research/AI-research-SKILLs`](https://github.com/Orchestra-Research/AI-research-SKILLs) | `wishlist` | [AI/ML Research](domains/ai-ml-research.md) | 跨 23 個分類的 98 個 skill —— 完整研究生命週期。有自家 npm wrapper：`npx @orchestra-research/ai-research-skills`。 |
 | Knowledge Work Plugins | [`anthropics/knowledge-work-plugins`](https://github.com/anthropics/knowledge-work-plugins) | `wishlist` | [Knowledge Work](domains/knowledge-work.md) | 11 個職能 plugin（sales、legal、finance、data、bio-research 等）。12.1k ⭐。 |
+| [BAMA — Build Any Mac App](#bama) | [`daveebbelaar/bama`](https://github.com/daveebbelaar/bama) | `evaluated` | 原生 macOS App | 用 Swift 與 SwiftUI 開發獨立 Mac App。尚未 vendored。 |
+
+### BAMA
+
+依開發需求選讀上游指南：
+
+- [Swift／SwiftUI 開發](https://github.com/daveebbelaar/bama/tree/main/skills/code/swift-swiftui) — 並行處理、狀態管理、SwiftData 與 AppKit 橋接。
+- [macOS 原生介面設計](https://github.com/daveebbelaar/bama/tree/main/skills/design/mac-design) — 視窗、側邊欄、工具列、選單與設定畫面。
+- [macOS 系統整合](https://github.com/daveebbelaar/bama/tree/main/skills/code/os-integrations) — 選單列（menu bar）App、全域快捷鍵與浮動視窗。
+
+上游完整流程要求 macOS 26+ 和 Xcode 26+。要在 Mac App 專案使用時，
+請參考[上游安裝說明](https://github.com/daveebbelaar/bama#install)。
+如果要做的是 Raycast 擴充，請看 [`raycast-extension-dev`](../skills/raycast-extension-dev.md)。
 
 ## 文章與相關閱讀
 
