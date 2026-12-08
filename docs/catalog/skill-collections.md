@@ -56,6 +56,20 @@ corresponding [domain hub](domains/index.md) for cross-references.
 | Awesome Finance Skills | [`RKiding/Awesome-finance-skills`](https://github.com/RKiding/Awesome-finance-skills) | `wishlist` | [Finance](domains/finance.md) | 8 plug-and-play finance skills (news, stock data, sentiment, forecasting, signal tracking, viz, reporting, web search). |
 | AI Research Skills library | [`Orchestra-Research/AI-research-SKILLs`](https://github.com/Orchestra-Research/AI-research-SKILLs) | `wishlist` | [AI/ML Research](domains/ai-ml-research.md) | 98 skills across 23 categories — full research lifecycle. Has its own npm wrapper: `npx @orchestra-research/ai-research-skills`. |
 | Knowledge Work Plugins | [`anthropics/knowledge-work-plugins`](https://github.com/anthropics/knowledge-work-plugins) | `wishlist` | [Knowledge Work](domains/knowledge-work.md) | 11 job-function plugins (sales, legal, finance, data, bio-research, etc.). 12.1k ⭐. |
+| [BAMA — Build Any Mac App](#bama) | [`daveebbelaar/bama`](https://github.com/daveebbelaar/bama) | `evaluated` | Native macOS apps | Swift and SwiftUI development for standalone Mac apps. Not vendored. |
+
+### BAMA
+
+Start with the guide that matches what you're building:
+
+- [Swift and SwiftUI](https://github.com/daveebbelaar/bama/tree/main/skills/code/swift-swiftui) — concurrency, state, SwiftData, and AppKit bridges.
+- [Native Mac design](https://github.com/daveebbelaar/bama/tree/main/skills/design/mac-design) — windows, sidebars, toolbars, menus, and Settings.
+- [macOS integrations](https://github.com/daveebbelaar/bama/tree/main/skills/code/os-integrations) — menu bar apps, global hotkeys, and floating windows.
+
+The full upstream workflow targets macOS 26+ and Xcode 26+. See the
+[upstream installation instructions](https://github.com/daveebbelaar/bama#install)
+for use in a Mac app project. For a Raycast extension, see
+[`raycast-extension-dev`](../skills/raycast-extension-dev.md) instead.
 
 ## Articles & adjacent reading
 
