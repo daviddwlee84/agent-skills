@@ -53,6 +53,34 @@ on disk, or there are too many to pin. Fix: pointer children (`add --pointer`),
 clone on demand, and a repo map with `map-file` when the list is long. See
 `home-repo.md`.
 
+## Split packages of one product: merge instead
+
+The case for leaving this skill: one owner splits one product into many repos
+(an app plus internal packages) only for modularity, then publishes each
+package to a registry. With an agent the cost shows quickly. Every
+cross-package edit waits on a publish before the app can use it, and the agent
+misses shared constants or APIs that live in a sibling repo. A superproject
+fixes the context but not the publish loop, and every change still needs one
+PR per child plus a bump.
+
+What works:
+- **Merge into a real monorepo with history kept.** Use `git filter-repo
+  --to-subdirectory-filter` per repo, prefix tags with the package name,
+  rewrite bare `#123` issue references to `owner/repo#123`, then `git merge
+  --allow-unrelated-histories`. Link packages through the package manager's
+  workspace (for example a pnpm workspace) instead of publishing them.
+- **Split by visibility and owner, not by package.** Keep the server or
+  anything with a different audience in its own repo. Put public plugins in a
+  separate public monorepo. If those still need one entry point, use a
+  superproject or home repo above them.
+
+What to watch:
+- **One lint and format setup at the root.** Leftover per-package configs
+  disagree.
+- **Do not trust a cached green.** A build or typecheck cache that reports
+  success on code that fails is worse for an agent than a slow check, because
+  the agent continues on green.
+
 ## Older, less agentic superprojects
 
 These typically have `.gitmodules` and nothing else: no policy, no AGENTS.md,

@@ -9,6 +9,19 @@ Goal: one agent entry point with context (and usually edit access) across
 several repos, without coupling their histories, CI, or release cycles more
 than necessary.
 
+Every option below puts the context in one place. They differ in how tightly
+the pieces are bound:
+
+1. **Linked by path**: separate repos, plain clones, and no version record
+   (pointer home repo, add-dir, manifest tools).
+2. **Pinned by gitlink**: separate repos, and the outer commit records the
+   exact set (submodule superproject).
+3. **Merged into one history**: the pieces stop being separate repos (real
+   monorepo).
+
+Moving down the list buys atomic cross-repo changes and removes drift. It
+costs the pieces their separate owners, visibility, and release cycles.
+
 ## Submodule superproject or pointer home repo
 
 | Choose a **submodule superproject** when | Choose a **pointer home repo** when |

@@ -78,6 +78,19 @@ skill 更新後重跑 `adopt` 即可刷新 managed block；過時時 `audit` 會
 
 （`sp` = `uv run --script ~/.agents/skills/superproject-workspace/scripts/superproject.py`，或 `just sub-*` recipe。）
 
+## 相關影片
+
+三種做法都是把各 repo 的 context 放在一起給 agent 用，差別在 repo 之間綁得多緊：
+
+| 做法 | Repo 仍各自獨立？ | 有記錄版本組合？ |
+|---|---|---|
+| Home repo（pointer mode）：用路徑連結 | 是 | 否 |
+| Superproject（本 skill）：用 gitlink 釘版本 | 是 | 是，記在外層 commit |
+| 真正的 monorepo：單一 history | 否 | 是，每個 commit 都是 |
+
+- Matt Pocock，[The Home Repo: The effortless multi-repo agent setup](https://www.youtube.com/watch?v=hWe-j78vNpc)（[貼文](https://x.com/mattpocockuk/status/2120260969750540327)）：和 pointer mode 是同一個概念。
+- Takuya Matsuyama，[I moved 39 repos into a monorepo to boost agentic coding](https://www.youtube.com/watch?v=8L9EztyKXYU)：他用 `git filter-repo` 把同一產品（Inkdrop）的私有 repo 合併成 pnpm workspace monorepo，並保留 history。Server 維持獨立，公開的 plugin 另外放進一個公開的 monorepo。促使他轉移的原因是每次都要等 npm 發布，而且 agent 跨 repo 時會漏掉共用的程式碼。詳見 `references/case-patterns.md` 的 "Split packages of one product"。
+
 ## 延伸閱讀
 
 - [Source](https://github.com/daviddwlee84/agent-skills/tree/main/skills/local/superproject-workspace)

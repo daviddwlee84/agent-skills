@@ -78,6 +78,20 @@ Rerun `adopt` to refresh the managed blocks; `audit` flags them when stale.
 
 (`sp` = `uv run --script ~/.agents/skills/superproject-workspace/scripts/superproject.py`, or the `just sub-*` recipes.)
 
+## Related talks
+
+All three put every repo's context in one place for an agent. They differ in
+how tightly the repos are bound:
+
+| Approach | Repos stay separate? | Version set recorded? |
+|---|---|---|
+| Home repo (pointer mode): linked by path | Yes | No |
+| Superproject (this skill): pinned by gitlink | Yes | Yes, in the outer commit |
+| Real monorepo: one history | No | Yes, in every commit |
+
+- Matt Pocock, [The Home Repo: The effortless multi-repo agent setup](https://www.youtube.com/watch?v=hWe-j78vNpc) ([post](https://x.com/mattpocockuk/status/2120260969750540327)). This is the same idea as pointer mode.
+- Takuya Matsuyama, [I moved 39 repos into a monorepo to boost agentic coding](https://www.youtube.com/watch?v=8L9EztyKXYU). He merged the private repos of one product (Inkdrop) into a pnpm-workspace monorepo with `git filter-repo`, keeping their history. The server stayed separate, and the public plugins went into a second, public monorepo. Waiting on npm publishes and agents missing shared code across repos made him switch. See "Split packages of one product" in `references/case-patterns.md`.
+
 ## See also
 
 - [Source](https://github.com/daviddwlee84/agent-skills/tree/main/skills/local/superproject-workspace)
