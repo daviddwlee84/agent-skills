@@ -23,6 +23,7 @@ metadata:
     - 'lib/supabase.*'
     - 'src/lib/supabase.*'
     - 'prisma/schema.prisma'
+    - 'prisma.config.ts'
     - 'prisma/**'
   bashPatterns:
     - '\bnpm\s+(install|i|add)\s+[^\n]*@vercel/blob\b'
@@ -189,8 +190,8 @@ You are an expert in Vercel's storage options. Know which products are active, w
 
 Choose storage provisioning paths in this order:
 
-1. **Preferred**: Vercel-managed Neon/Upstash through the Vercel Marketplace (`vercel install <integration>` or dashboard). This path auto-provisions accounts/resources and injects environment variables into the linked Vercel project. Do not use `vercel storage create` for these: it only creates Blob stores and Global Config (see [Installing Marketplace Storage](#installing-marketplace-storage)).
-   - **Prisma ORM projects** (`prisma/schema.prisma`): prefer Prisma Postgres, `vercel install prisma`.
+1. **Preferred**: Vercel-managed Prisma Postgres, Neon or Upstash through the Vercel Marketplace (`vercel install <integration>` or dashboard). This path auto-provisions accounts/resources and injects environment variables into the linked Vercel project. Do not use `vercel storage create` for these: it only creates Blob stores and Global Config (see [Installing Marketplace Storage](#installing-marketplace-storage)).
+   - **Prisma ORM projects** (`prisma.config.ts` or `prisma/schema.prisma`, or Prisma ORM in your plan): prefer Prisma Postgres, `vercel install prisma`.
 2. **Fallback**: Provider CLI/manual provisioning only when Marketplace is unavailable or you must use an existing external account.
 
 When using fallback/manual provisioning, you must add/sync environment variables yourself and then re-run `vercel env pull .env.local --yes` locally.
@@ -416,12 +417,12 @@ Recommended for apps that use Prisma ORM. It's built by the team behind Prisma O
 - **Agent-ready:** the [Prisma MCP server](https://www.prisma.io/docs/postgres/integrations/mcp-server) lets a coding agent create databases, query data, and check backups.
 - **ORM-aware insights:** Query Insights maps each SQL query back to the Prisma ORM call that produced it (add `@prisma/sqlcommenter-query-insights`).
 
-Connecting a database sets `DATABASE_URL`, `POSTGRES_URL`, and `PRISMA_DATABASE_URL` on each connected environment. All three hold the **direct** connection string (host `db.prisma.io`), not the pooled one. Read `DATABASE_URL` in new code: on older databases `PRISMA_DATABASE_URL` can still hold a hosted Prisma Accelerate URL (`prisma+postgres://accelerate.prisma-data.net/...`), and Accelerate is retired on December 1, 2026.
+Connecting a database sets `DATABASE_URL`, `POSTGRES_URL`, `PRISMA_DATABASE_URL`, and `DATABASE_URL_POOLED` on each connected environment. The first three hold the **direct** connection string (host `db.prisma.io`); `DATABASE_URL_POOLED` holds the pooled one (host `pooled.db.prisma.io`). For the direct string, read `DATABASE_URL` rather than `PRISMA_DATABASE_URL` in new code: on older databases `PRISMA_DATABASE_URL` can still hold a hosted Prisma Accelerate URL (`prisma+postgres://accelerate.prisma-data.net/...`), and Accelerate is retired on December 1, 2026.
 
-Direct connections are capped low (10 on Free and Starter, 5 of them reserved for the platform), so production traffic from Vercel Functions should use the pooled string (host `pooled.db.prisma.io`). The integration doesn't set it, so the user adds it:
+Direct connections are capped low (10 on Free and Starter, 5 of them reserved for the platform), so production traffic from Vercel Functions should use the pooled string (host `pooled.db.prisma.io`), which the integration sets as `DATABASE_URL_POOLED`. If the project has no `DATABASE_URL_POOLED`, the database was created before the integration started setting it on October 29, 2026, so the user adds it:
 
 1. Run `vercel integration open prisma` to open Prisma Console, select the database, and create a connection string. Console shows a pooled and a direct string.
-2. Add the pooled string under a new name, for example `vercel env add DATABASE_URL_POOLED production`, once per connected environment. Don't overwrite the integration's variables.
+2. Add the pooled string as `DATABASE_URL_POOLED`, for example `vercel env add DATABASE_URL_POOLED production`, once per connected environment. Don't overwrite the integration's variables.
 3. Keep the direct `DATABASE_URL` for migrations and Prisma CLI commands, then redeploy.
 
 ```bash
@@ -434,7 +435,7 @@ import { attachDatabasePool } from '@vercel/functions'
 
 // Module scope: concurrent requests on a Fluid compute instance share one pool
 const pool = new Pool({
-  // DATABASE_URL_POOLED is the variable added above; the direct DATABASE_URL works until then
+  // Pooled string (set by the integration, or added above on older databases); falls back to the direct DATABASE_URL
   connectionString: process.env.DATABASE_URL_POOLED ?? process.env.DATABASE_URL,
 })
 // Closes idle connections before the instance suspends
@@ -461,7 +462,7 @@ const db = client.db('myapp')
 const users = await db.collection('users').find({}).toArray()
 ```
 
-Install via Vercel Marketplace: `vercel integration add mongodb-atlas`
+Install via Vercel Marketplace: `vercel integration add mongodbatlas`
 
 ### Convex
 
