@@ -315,6 +315,17 @@
       "skills": [
         "./local/chordpro"
       ]
+    },
+    {
+      "name": "interior-design",
+      "description": "Design-as-code home renovation: a decision log, one YAML spec as the single source of truth, 2D drawings with ergonomic rule checks, Sweet Home 3D / Blender as read-only 3D viewers, and a contractor handoff package",
+      "category": "Lifestyle",
+      "tags": ["interior-design", "renovation", "kitchen", "floor-plan", "sweet-home-3d", "blender"],
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./local/interior-renovation-spec"
+      ]
     }
   ]
 }

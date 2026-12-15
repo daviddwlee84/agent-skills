@@ -1,0 +1,125 @@
+# FICTIONAL example room spec — not a real apartment. Shows every field once.
+#
+# Units: mm.
+# Plan: x east, y north, origin = south-west inner corner (finished surface).
+# room.corners are CLOCKWISE; wall_ids[i] = corners[i] -> corners[i+1].
+# Standing inside facing a wall, its start is on your left, so offset reads
+# left -> right as on that wall's elevation.
+# Room-door hinge: side seen from INSIDE the room.
+# Cabinet-front hinge: side seen from the FRONT of the cabinet
+#   (left|right|pair|top=lift-up|bottom=drop-down).
+# fronts are listed TOP to BOTTOM; omitted height = share remaining height.
+
+project: Example kitchen
+revision: example-0.1
+is_demo: true
+
+room:
+  name: Kitchen
+  corners:
+    - [0, 0]        # south-west
+    - [0, 3000]     # north-west
+    - [2400, 3000]  # north-east
+    - [2400, 0]     # south-east
+  wall_ids: [A, B, C, D]   # A=west (door) B=north (window) C=east (cabinets) D=south
+  ceiling_height: 2450
+  wall_thickness: 200
+  status: estimated
+  note: scaled from a floor plan, ±100 mm
+
+openings:
+  - {id: D1, wall: A, kind: door, offset: 1900, width: 800, height: 2100,
+     hinge: left, swing: in, status: estimated}
+  - {id: W1, wall: B, kind: window, offset: 700, width: 1000, height: 1200,
+     sill: 1000, status: tbd, note: sill height and opening type to measure}
+
+runs:
+  # East wall C starts at the north end, so offset runs north -> south.
+  - id: RC
+    wall: C
+    level: base
+    start: 0
+    depth: 600
+    toe_kick: 100
+    counter_height: 900
+    worktop_thickness: 30
+    modules:
+      - {id: C1, kind: filler, width: 50}
+      - id: C2
+        kind: drawer
+        width: 400
+        fronts: [{kind: drawer, height: 170}, {kind: drawer}, {kind: drawer}]
+      - id: C3
+        kind: cooktop
+        width: 700
+        appliance: hob
+        fronts: [{kind: drawer}, {kind: drawer}]
+      - id: C4
+        kind: drawer
+        width: 600
+        fronts: [{kind: drawer, height: 170}, {kind: drawer}, {kind: drawer}]
+      - id: C5
+        kind: sink
+        width: 700
+        appliance: sink
+        fronts: [{kind: door, hinge: pair}]
+      - id: C6
+        kind: dishwasher
+        width: 450
+        appliance: dw
+        fronts: [{kind: appliance, label: integrated dishwasher}]
+      - {id: C7, kind: filler, width: 50}
+
+  - id: WC
+    wall: C
+    level: wall
+    start: 0
+    depth: 350
+    bottom: 1550          # 650 above the worktop
+    height: 750
+    modules:
+      - {id: WC1, kind: filler, width: 50}
+      - {id: WC2, kind: wall, width: 400, fronts: [{kind: door, hinge: left}]}
+      - {id: WC3, kind: hood, width: 700, appliance: hood}
+      - {id: WC4, kind: wall, width: 600, fronts: [{kind: flap, hinge: top}]}
+      - {id: WC5, kind: wall, width: 700, fronts: [{kind: door, hinge: pair}]}
+
+appliances:
+  hob:  {name: Induction hob, width: 700, depth: 520, height: 60, power: 16A dedicated circuit, status: tbd}
+  hood: {name: Hood, width: 700, depth: 350, height: 600, power: 10A socket, status: tbd}
+  sink: {name: Undermount sink, width: 680, depth: 450, height: 220, water: true, drain: true, status: tbd}
+  dw:
+    name: Integrated dishwasher 45 cm
+    model: TBD
+    width: 448
+    depth: 550
+    height: 815
+    power: 16A socket
+    water: true
+    drain: true
+    status: tbd
+    note: take exact niche size from the chosen model's installation sheet
+
+mep:
+  - {id: M1, kind: socket_16a, wall: C, offset: 800, z: 300, serves: C3, status: tbd, note: hob circuit}
+  - {id: M2, kind: socket, wall: C, offset: 800, z: 2200, serves: WC3, status: tbd, note: inside hood chimney}
+  - {id: M3, kind: vent, wall: C, offset: 800, z: 2350, serves: WC3, status: tbd}
+  - {id: M4, kind: water_cold, wall: C, offset: 1650, z: 450, serves: C5, status: tbd}
+  - {id: M5, kind: water_hot, wall: C, offset: 1850, z: 450, serves: C5, status: tbd}
+  - {id: M6, kind: drain, wall: C, offset: 1750, z: 300, serves: C5, status: tbd}
+  - {id: M7, kind: water_cold, wall: C, offset: 2100, z: 450, serves: C6, status: tbd, note: angle valve inside sink cabinet}
+  - {id: M8, kind: drain, wall: C, offset: 2100, z: 300, serves: C6, status: tbd}
+  - {id: M9, kind: socket_16a, wall: C, offset: 1500, z: 500, serves: C6, status: tbd, note: "in adjacent sink cabinet, not behind the appliance"}
+  - {id: M10, kind: socket, wall: C, offset: 300, z: 1150, status: tbd, note: "worktop socket, ≥ 600 from sink"}
+  - {id: M11, kind: switch, wall: A, offset: 1800, z: 1300, status: tbd, note: handle side of the door}
+
+materials:
+  worktop: "#d9d4cc"
+  fronts: "#efe9df"
+  carcass: "#ffffff"
+  wall: "#f6f4f0"
+  floor: "#bfb3a3"
+  backsplash: "#e8e4dc"
+  notes:
+    worktop: quartz, matte
+    fronts: light oak veneer, handle-less (Gola profile)

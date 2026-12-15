@@ -15,6 +15,8 @@
 | 名稱 | 領域 | Status | Auth | Hosting |
 |---|---|---|---|---|
 | [Financial Datasets MCP](financialdatasets-ai.md) | [Finance](../domains/finance.md) / [Quant Research](../domains/quant-research.md) | `wishlist` | OAuth 2.1 + API key | Hosted (`mcp.financialdatasets.ai`) |
+| [Sweet Home 3D MCP plugin](sweethome3d-mcp-server.md) | 居家裝修（尚無 hub） | `evaluated` | None by default (optional token) | Local (`127.0.0.1:9877`) |
+| [MCP for Blender](blender-mcp.md) | 居家裝修（尚無 hub） | `wishlist` | None (localhost socket) | Local (addon + `uvx`) |
 
 ## 為何採 wiki，不採 registry？
 

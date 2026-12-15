@@ -10,6 +10,8 @@ entry is a curated record, not a vendored install target.
 | Name | Domain | Status | Auth | Hosting |
 |---|---|---|---|---|
 | [Financial Datasets MCP](financialdatasets-ai.md) | [Finance](../domains/finance.md) / [Quant Research](../domains/quant-research.md) | `wishlist` | OAuth 2.1 + API key | Hosted (`mcp.financialdatasets.ai`) |
+| [Sweet Home 3D MCP plugin](sweethome3d-mcp-server.md) | Home renovation (no hub yet) | `evaluated` | None by default (optional token) | Local (`127.0.0.1:9877`) |
+| [MCP for Blender](blender-mcp.md) | Home renovation (no hub yet) | `wishlist` | None (localhost socket) | Local (addon + `uvx`) |
 
 ## Why a wiki, not a registry?
 
