@@ -1,0 +1,40 @@
+# Raw on-site measurements (fill in per references/measurement-checklist.md)
+# Units: mm. null = not measured yet. The agent moves values into the spec
+# afterwards and sets status: measured there.
+measured_on: null        # YYYY-MM-DD
+measured_by: null
+floor_reference: null    # "finished floor" or "bare slab (+ planned finish mm)"
+
+rooms:
+  kitchen:
+    walls:               # named clockwise from the door wall, seen from the doorway
+      A: {length_at_100: null, length_at_900: null, length_at_1800: null, material: null, note: ""}
+      B: {length_at_100: null, length_at_900: null, length_at_1800: null, material: null, note: ""}
+      C: {length_at_100: null, length_at_900: null, length_at_1800: null, material: null, note: ""}
+      D: {length_at_100: null, length_at_900: null, length_at_1800: null, material: null, note: ""}
+    diagonals: [null, null]
+    ceiling_heights: []  # several readings
+    beams: []            # - {wall: B, offset: 0, width: 200, bottom_z: 2550}
+    obstructions: []     # - {kind: shaft, wall: C, offset: 0, width: 400, depth: 300, height: 2800}
+    openings: []         # - {id: D1, wall: A, kind: door|sliding_door|window, offset: , width: , height: , sill: , opens: in|out|sliding, hinge: left|right}
+    water:
+      cold: []           # - {wall: B, offset: , z: , photo: kitchen-water-cold.jpg}
+      hot: []
+      drain: []          # - {where: wall|floor, wall: B, offset: , from_wall: , diameter: 50}
+    gas:
+      riser: null        # {wall: , offset: , from_wall: , diameter: }
+      meter: null
+    flue: null           # {wall: , offset: , z: , diameter: }
+    electrical:
+      sockets: []        # - {wall: , offset: , z: , rating: 10A|16A}
+      switches: []
+      lights: []
+  # copy the block above for each room: living-dining, bedroom-a, bathroom-a, ...
+
+house:
+  main_valve: null
+  distribution_board: null   # {location: , circuits: }
+  floor_level_diffs: []      # - {from: kitchen, to: living, diff: 15}
+  delivery_path_min_width: null
+  delivery_path_note: ""     # entrance door, corridor, lift dimensions
+  note: ""

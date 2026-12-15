@@ -179,6 +179,8 @@ nav:
       - MCP wiki:
           - Overview: catalog/mcp/index.md
           - Financial Datasets: catalog/mcp/financialdatasets-ai.md
+          - Sweet Home 3D: catalog/mcp/sweethome3d-mcp-server.md
+          - MCP for Blender: catalog/mcp/blender-mcp.md
   - Reference:
       - TODO format: reference/todo-format.md
       - Tag schema: reference/tag-schema.md
