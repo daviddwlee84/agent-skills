@@ -11,6 +11,13 @@
 
 ## Unreleased
 
+- 新增 `private-context-hub` skill：給 private、長期團隊 repo 的 schema 驗證
+  JSON catalog（entity、relation、有日期的 observation、evidence），附
+  `context_catalog.py`（`init`/`search`/`show`/`validate`/`stats`/`intake`）、
+  `check_private.py`，以及 chat／會議／tracker 接入（Plaud-Companion adapter）、
+  各機器 SSH／Tailscale／Longarm 名稱、分 tier 唯讀 chat bot 的 reference。
+  加入 `07-workspace-architecture`；companion skill 一律選配。
+
 - 新 skill `living-architecture`：在 code 旁維護 LikeC4 架構模型（starter
   template、建模/證據慣例、多 repo 錨點、`diff` 提案），以及用 git 檢查來源錨點的
   stdlib 腳本 `arch_audit.py`。本 repo 在 `architecture/` 自我 dogfood，viewer

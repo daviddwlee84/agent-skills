@@ -1,0 +1,724 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Context catalog record (starter)",
+  "description": "Starter schema for private-context-hub. Rename kinds and predicates to the team's vocabulary; keep record envelopes closed and add each new property with its validation.",
+  "x-alias-properties": [
+    "handles",
+    "ssh_aliases",
+    "tailscale_name",
+    "longarm_worker"
+  ],
+  "oneOf": [
+    {
+      "$ref": "#/$defs/entity"
+    },
+    {
+      "$ref": "#/$defs/relation"
+    },
+    {
+      "$ref": "#/$defs/observation"
+    },
+    {
+      "$ref": "#/$defs/evidence"
+    }
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*\\.[a-z0-9][a-z0-9.-]*$"
+    },
+    "ids": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/id"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "date": {
+      "type": "string",
+      "format": "date"
+    },
+    "entity": {
+      "type": "object",
+      "properties": {
+        "$schema": {
+          "const": "../schema.json"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "record_type": {
+          "const": "entity"
+        },
+        "kind": {
+          "enum": [
+            "organization",
+            "team",
+            "role",
+            "project",
+            "repository",
+            "machine",
+            "service",
+            "deployment",
+            "channel",
+            "decision"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "aliases": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "properties": {
+          "type": "object"
+        },
+        "evidence": {
+          "$ref": "#/$defs/ids"
+        },
+        "reviewed_on": {
+          "$ref": "#/$defs/date"
+        }
+      },
+      "required": [
+        "$schema",
+        "schema_version",
+        "id",
+        "record_type",
+        "kind",
+        "name",
+        "aliases",
+        "description",
+        "properties",
+        "evidence",
+        "reviewed_on"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "repository"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "type": "object",
+                "properties": {
+                  "repo_url": {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "visibility": {
+                    "enum": [
+                      "private",
+                      "internal"
+                    ]
+                  },
+                  "checkout_path": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "repo_url"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "role"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "type": "object",
+                "properties": {
+                  "responsibilities": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "handles": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "description": "chat handles that resolve to this role; never emails or phone numbers"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "machine"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "type": "object",
+                "properties": {
+                  "purpose": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "what this machine is for: laptop, GPU box, CI runner, data store"
+                  },
+                  "os": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "ssh_aliases": {
+                    "type": "object",
+                    "description": "viewpoint -> alias: the Host name each operator machine uses for this one (keys are machine IDs or '*'); authority stays `ssh -G <alias>` on that viewpoint",
+                    "propertyNames": {
+                      "pattern": "^(\\*|[a-z][a-z0-9-]*\\.[a-z0-9][a-z0-9.-]*)$"
+                    },
+                    "additionalProperties": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "tailscale_name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "MagicDNS short name; authority is `tailscale status`"
+                  },
+                  "longarm_worker": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Longarm worker name; authority is `longarm` / `lazylongarm` worker listing"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "channel"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "type": "object",
+                "properties": {
+                  "platform": {
+                    "enum": [
+                      "discord",
+                      "slack",
+                      "teams",
+                      "email",
+                      "other"
+                    ]
+                  },
+                  "audience": {
+                    "enum": [
+                      "team",
+                      "core",
+                      "private"
+                    ]
+                  },
+                  "url": {
+                    "type": "string",
+                    "format": "uri"
+                  }
+                },
+                "required": [
+                  "platform",
+                  "audience"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "decision"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "type": "object",
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "proposed",
+                      "accepted",
+                      "rejected",
+                      "superseded"
+                    ]
+                  },
+                  "decided_on": {
+                    "$ref": "#/$defs/date"
+                  },
+                  "doc": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "state"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "relation": {
+      "type": "object",
+      "properties": {
+        "$schema": {
+          "const": "../schema.json"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "record_type": {
+          "const": "relation"
+        },
+        "from": {
+          "$ref": "#/$defs/id"
+        },
+        "predicate": {
+          "enum": [
+            "owned_by",
+            "member_of",
+            "hosted_in",
+            "deploys",
+            "runs_on",
+            "depends_on",
+            "discussed_in",
+            "decided_for",
+            "responsible_for",
+            "accessed_via",
+            "checked_out_on"
+          ],
+          "x-endpoints": {
+            "owned_by": {
+              "from": [
+                "project",
+                "repository",
+                "service",
+                "machine"
+              ],
+              "to": [
+                "organization",
+                "team"
+              ]
+            },
+            "member_of": {
+              "from": [
+                "role",
+                "team"
+              ],
+              "to": [
+                "team",
+                "organization"
+              ]
+            },
+            "hosted_in": {
+              "from": [
+                "project"
+              ],
+              "to": [
+                "repository"
+              ]
+            },
+            "deploys": {
+              "from": [
+                "deployment"
+              ],
+              "to": [
+                "project",
+                "service"
+              ]
+            },
+            "runs_on": {
+              "from": [
+                "deployment",
+                "service"
+              ],
+              "to": [
+                "machine"
+              ]
+            },
+            "depends_on": {
+              "from": [
+                "project",
+                "service",
+                "deployment"
+              ],
+              "to": [
+                "project",
+                "service"
+              ]
+            },
+            "discussed_in": {
+              "from": [
+                "project",
+                "decision",
+                "team"
+              ],
+              "to": [
+                "channel"
+              ]
+            },
+            "decided_for": {
+              "from": [
+                "decision"
+              ],
+              "to": [
+                "project",
+                "service",
+                "deployment",
+                "team"
+              ]
+            },
+            "responsible_for": {
+              "from": [
+                "role",
+                "team"
+              ],
+              "to": [
+                "project",
+                "service",
+                "deployment",
+                "machine"
+              ]
+            },
+            "accessed_via": {
+              "from": [
+                "machine"
+              ],
+              "to": [
+                "machine"
+              ]
+            },
+            "checked_out_on": {
+              "from": [
+                "repository",
+                "project"
+              ],
+              "to": [
+                "machine"
+              ]
+            }
+          }
+        },
+        "to": {
+          "$ref": "#/$defs/id"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence": {
+          "$ref": "#/$defs/ids"
+        },
+        "reviewed_on": {
+          "$ref": "#/$defs/date"
+        }
+      },
+      "required": [
+        "$schema",
+        "schema_version",
+        "id",
+        "record_type",
+        "from",
+        "predicate",
+        "to",
+        "description",
+        "evidence",
+        "reviewed_on"
+      ],
+      "additionalProperties": false
+    },
+    "observation": {
+      "type": "object",
+      "properties": {
+        "$schema": {
+          "const": "../schema.json"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "record_type": {
+          "const": "observation"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "topic": {
+          "type": "string",
+          "minLength": 1
+        },
+        "subject_ids": {
+          "$ref": "#/$defs/ids"
+        },
+        "status": {
+          "enum": [
+            "confirmed",
+            "reported",
+            "hypothesis"
+          ]
+        },
+        "observed_on": {
+          "$ref": "#/$defs/date"
+        },
+        "observed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "time_range": {
+          "type": "object",
+          "properties": {
+            "start": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "end": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "start",
+            "end"
+          ],
+          "additionalProperties": false
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "values": {
+          "type": "object"
+        },
+        "superseded_by": {
+          "$ref": "#/$defs/id"
+        },
+        "evidence": {
+          "$ref": "#/$defs/ids"
+        }
+      },
+      "required": [
+        "$schema",
+        "schema_version",
+        "id",
+        "record_type",
+        "title",
+        "topic",
+        "subject_ids",
+        "status",
+        "observed_on",
+        "summary",
+        "values",
+        "evidence"
+      ],
+      "additionalProperties": false
+    },
+    "evidence": {
+      "type": "object",
+      "properties": {
+        "$schema": {
+          "const": "../schema.json"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "record_type": {
+          "const": "evidence"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "collected_on": {
+          "$ref": "#/$defs/date"
+        },
+        "source": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "file"
+                },
+                "path": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "revision": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "kind",
+                "path"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "command"
+                },
+                "command": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "host": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "kind",
+                "command",
+                "host"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "user"
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "kind",
+                "description"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "web"
+                },
+                "urls": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "minItems": 1
+                }
+              },
+              "required": [
+                "kind",
+                "urls"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "description": "A pointer into a system that keeps the original: chat message/thread permalink, meeting-recorder entry, tracker issue, agent transcript. ref is an opaque locator such as slack/<permalink>, plaud/<entry-id>, linear/ACME-12, specstory/<file>.",
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "chat",
+                    "meeting",
+                    "tracker",
+                    "transcript"
+                  ]
+                },
+                "ref": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "url": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              },
+              "required": [
+                "kind",
+                "ref"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "data": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "$schema",
+        "schema_version",
+        "id",
+        "record_type",
+        "title",
+        "collected_on",
+        "source",
+        "data"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

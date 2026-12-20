@@ -45,6 +45,10 @@ out or as a `## Done` record only. `backlog/` investigation notes and
 `pitfalls/` are worth keeping in either setup. Never run both as active
 backlogs for the same items.
 
+Facts about machines, deployments, owners and decisions taken in chat or
+meetings are not future work: in a private team repo they belong in a
+`private-context-hub` catalog, and TODO lines link to its observations.
+
 ## How to apply this skill (default workflow)
 
 The skill bundles six scripts and several templates. **Default to the

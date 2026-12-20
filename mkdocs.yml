@@ -131,6 +131,7 @@ nav:
           - forge-native-dev: skills/forge-native-dev.md
           - superproject-workspace: skills/superproject-workspace.md
           - living-architecture: skills/living-architecture.md
+          - private-context-hub: skills/private-context-hub.md
           - pueue-job-queue: skills/pueue-job-queue.md
           - slurm-hpc: skills/slurm-hpc.md
           - long-running-jobs: skills/long-running-jobs.md

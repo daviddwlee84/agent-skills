@@ -208,14 +208,15 @@
     },
     {
       "name": "07-workspace-architecture",
-      "description": "See and steer a codebase or multi-repo workspace as a whole: submodule superproject / pointer home repo with policy-driven pins, task worktrees and repair, plus a living LikeC4 architecture model (one model, many views, static viewer, source anchors and a drift audit)",
+      "description": "See and steer a codebase or multi-repo workspace as a whole: submodule superproject / pointer home repo with policy-driven pins, task worktrees and repair, plus a living LikeC4 architecture model (one model, many views, static viewer, source anchors and a drift audit), plus a private context hub (catalog of machines, repos, decisions; chat/meeting intake)",
       "category": "Engineering",
-      "tags": ["multi-repo", "submodules", "superproject", "home-repo", "worktree", "architecture", "likec4", "c4", "diagrams", "drift"],
+      "tags": ["multi-repo", "submodules", "superproject", "home-repo", "worktree", "architecture", "likec4", "c4", "diagrams", "drift", "context", "knowledge-graph", "meetings"],
       "source": "./",
       "strict": false,
       "skills": [
         "./local/superproject-workspace",
-        "./local/living-architecture"
+        "./local/living-architecture",
+        "./local/private-context-hub"
       ]
     },
     {

@@ -33,6 +33,7 @@ would drift the same way the gitlinks do.
 - Issue/PR lifecycle inside one child: use that child's own workflow (`forge-native-dev`, etc.).
 - Ad-hoc reads across a few checkouts for one session: Project / `--add-dir` is enough (see the decision guide).
 - A third-party manifest tool already manages the clones (`repo`, `mani`, `gita`): keep it, or migrate to pointer mode deliberately.
+- Recording machines, deployments, owners and decisions across the children: `private-context-hub` (optional companion; a private superproject is a natural home for its catalog).
 
 ## Setup commands need an explicit ask
 

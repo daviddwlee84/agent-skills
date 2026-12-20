@@ -6,6 +6,14 @@ file curates the milestones.
 
 ## Unreleased
 
+- New `private-context-hub` skill: a schema-validated JSON catalog (entities,
+  relations, dated observations, evidence) for private, long-running team
+  repos, with `context_catalog.py` (`init`/`search`/`show`/`validate`/`stats`/
+  `intake`), `check_private.py`, and references for chat/meeting/tracker
+  intake (Plaud-Companion adapter), per-machine SSH/Tailscale/Longarm names
+  and a tiered read-only chat bot. Joins `07-workspace-architecture`; all
+  companion skills stay optional.
+
 - New `living-architecture` skill: a LikeC4 architecture model kept next to
   the code (starter template, modeling/evidence conventions, multi-repo
   anchors, `diff` proposals) plus `arch_audit.py`, a stdlib audit of source
