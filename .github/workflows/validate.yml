@@ -92,6 +92,9 @@ jobs:
       - name: Test living-architecture helpers
         run: make test-living-architecture-skill
 
+      - name: Test private-context-hub helpers
+        run: make test-private-context-hub-skill
+
       - name: Test MkDocs bootstrap helpers
         run: make test-mkdocs-skill
 

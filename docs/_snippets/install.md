@@ -54,8 +54,8 @@ codex plugin add version-control@daviddwlee84-skills
 
 Both native routes install a whole category plugin (`version-control` in this
 example), not an arbitrary single skill. Some groups are meant as combos, e.g.
-`07-workspace-architecture` installs `superproject-workspace` and
-`living-architecture` together. Codex reads the existing Claude-format
+`07-workspace-architecture` installs `superproject-workspace`,
+`living-architecture` and `private-context-hub` together. Codex reads the existing Claude-format
 marketplace and generates its `.codex-plugin/plugin.json` adapter inside the
 plugin cache; this repository does not need to maintain that second manifest.
 Keep using `npx skills` when you want one skill or a cross-agent installation.

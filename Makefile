@@ -1,4 +1,4 @@
-.PHONY: sync sync-check add-vendor kanban add-todo start-todo promote-todo sweep-inbox docs-serve docs-build docs-deploy test-skill test-mkdocs-skill test-source-sync test-vectorbt-skill test-nautilus-trader-skill test-superproject-skill test-living-architecture-skill architecture-serve architecture-validate architecture-build architecture-readme marketplace native-marketplace-smoke native-claude-smoke native-codex-smoke lint-frontmatter validate install-hooks
+.PHONY: sync sync-check add-vendor kanban add-todo start-todo promote-todo sweep-inbox docs-serve docs-build docs-deploy test-skill test-mkdocs-skill test-source-sync test-vectorbt-skill test-nautilus-trader-skill test-superproject-skill test-living-architecture-skill test-private-context-hub-skill architecture-serve architecture-validate architecture-build architecture-readme marketplace native-marketplace-smoke native-claude-smoke native-codex-smoke lint-frontmatter validate install-hooks
 
 SYSTEM_BASH ?= /bin/bash
 TEST_GIT_CONFIG_GLOBAL ?= /dev/null
@@ -125,6 +125,10 @@ test-nautilus-trader-skill:
 # Offline superproject-workspace fixtures: throwaway local superprojects and bare remotes.
 test-superproject-skill:
 	GIT_CONFIG_GLOBAL=$(TEST_GIT_CONFIG_GLOBAL) python3 -m unittest discover -s skills/local/superproject-workspace/tests -v
+
+# Offline private-context-hub fixtures (catalog cases need uv for jsonschema).
+test-private-context-hub-skill:
+	GIT_CONFIG_GLOBAL=$(TEST_GIT_CONFIG_GLOBAL) python3 -m unittest discover -s skills/local/private-context-hub/tests -v
 
 # Offline living-architecture fixtures: throwaway git repos, no LikeC4 needed.
 test-living-architecture-skill:
