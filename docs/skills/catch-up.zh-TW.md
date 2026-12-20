@@ -17,9 +17,21 @@
 
 ## 範圍與成本
 
-- 一次只看一件任務。「週一以來大家改了什麼？」適合查 Git 歷史；更新 branch 則另走 Git 工作流程。
+- 預設一次只看一件任務；說「全部 catch up 一下」則改用下方的 sweep。「週一以來大家改了什麼？」適合查 Git 歷史；更新 branch 則另走 Git 工作流程。
 - 會讀取本機 Git 狀態，並透過少量遠端查詢核對目標 SHA、相關 PR、CI 和必要檔案。離線時，快取的 refs 無法證明遠端現況。
 - 不執行 fetch、不改檔、不跑測試、不留言、不關單，也不清理工作區。只建議下一步，不代為執行。無須搭配其他技能或背景服務。
+
+## Sweep：一次掃過所有 session
+
+開了一堆 agent pane 沒關，或一覺醒來忘了做到哪？問「我剛剛在做什麼？」。`scripts/sweep.py`（只用標準函式庫、唯讀）列出每個 checkout 以及指向它的東西：
+
+- **正開著的**：Herdr agent、正在跑 agent 的 tmux pane、zellij session 名稱、任何 terminal 裡的 agent CLI process；
+- **最近做過的**：各 agent 自己本機存的 session（Claude Code、Codex、OpenCode、Gemini CLI、Pi：cwd、branch、標題；prompt 內容只在加 `--prompts` 時讀）。其他 agent（Copilot、Cursor、Amp、Goose 等）在執行中時經由 Herdr、tmux 或 process 清單找到；`--agent-name` 可加任何 CLI 名稱；
+- **意圖與 forge**：`dev` 任務、td issue、你的 GitHub PR 與 CI。
+
+每列有暫定提示（`local-work`、`pr-open`、`agent-busy`、`likely-done`、`stale`）。agent 只對你可能要接著做的列跑單一任務檢查，每列回一行，再列出可以關掉的閒置 session。每個來源都是選配，輸出會說明找到哪些。
+
+sweep 可以排程執行（cron、launchd、Herdr automations），見 `references/sweep.md`。
 
 ## 和 Theo 原版的差異
 
