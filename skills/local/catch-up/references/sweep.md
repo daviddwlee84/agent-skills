@@ -14,8 +14,11 @@ Two layers answer different questions. Use both when available.
 | Open now | tmux | panes whose foreground command is an agent CLI | `tmux list-panes -a -F …` |
 | Open now | zellij | session names only (pane cwd needs an attached client) | `zellij list-sessions --no-formatting` |
 | Open now | processes | agent CLIs in any terminal, multiplexer or not | `ps`, then `/proc/<pid>/cwd` or `lsof -d cwd` |
-| Recently worked | Claude Code | sessions per project with cwd, branch, title | `~/.claude/projects/*/*.jsonl` (or `$CLAUDE_CONFIG_DIR`) |
+| Recently worked | Claude Code | sessions with cwd, branch, title | `~/.claude/projects/*/*.jsonl` (or `$CLAUDE_CONFIG_DIR`) |
 | Recently worked | Codex | sessions with cwd and branch | `~/.codex/sessions/YYYY/MM/DD/*.jsonl` (or `$CODEX_HOME`) |
+| Recently worked | OpenCode | sessions with directory and title | `$XDG_DATA_HOME/opencode/opencode.db`, opened read-only |
+| Recently worked | Gemini CLI | chats per project, keyed by `sha256(cwd)` | `~/.gemini/tmp/<hash>/chats/*.json` |
+| Recently worked | Pi | sessions per project, keyed by the encoded path | `~/.pi/agent/sessions/--<path-with-dashes>--/*.jsonl` (or `$PI_CODING_AGENT_DIR`) |
 | Intent | `dev` | tasks, state (hot/warm), next action | `dev ls --json` |
 | Intent | td | in-progress and in-review issues per repo with `.todos/` | `td list --json` |
 | Forge | GitHub | the user's PRs per branch, state and CI | `gh pr list --author @me` |
@@ -23,8 +26,21 @@ Two layers answer different questions. Use both when available.
 
 Agent session stores are read for metadata (cwd, branch, title, time). Prompt
 text is read only with `--prompts`, truncated to 120 characters, and only for
-the user's own report; never paste it elsewhere. Agent CLIs recognised by name:
-claude, codex, opencode, gemini, copilot, cursor-agent, pi, omp, grok, aider.
+the user's own report; never paste it elsewhere.
+
+Stores keyed by a hash or encoding of the path cannot be reversed; the sweep
+computes the key for every checkout it already found (and two parents) and
+matches. Sessions whose cwd is not inside a repository (often `$HOME`) are
+counted under `sessions_outside_git`.
+
+**Every other agent** is found while it runs: through Herdr (which detects
+agents itself), tmux panes and the process list. Names recognised in a command
+line, also behind a `node`/`bun`/`python` launcher: claude, codex, opencode,
+gemini, copilot, cursor-agent, pi, omp, grok, aider, amp, crush, qwen, kimi,
+goose, droid, kiro-cli, auggie, cline, cn, antigravity. Add others with
+`--agent-name <name>`. Add a history adapter (`HISTORY_DIRECT` for stores that
+record cwd, `HISTORY_KEYED` for path-keyed ones) only from a store format you
+have verified, with a test fixture.
 
 Everything joins on the checkout's Git top level, so a Herdr pane in a
 subdirectory, a Codex session and a `dev` task on the same worktree land on one

@@ -39,8 +39,11 @@ checkout with what points at it:
 
 - **open now**: Herdr agents, tmux panes running an agent, zellij session
   names, agent CLI processes in any terminal;
-- **recently worked**: Claude Code and Codex sessions from their own local
-  stores (cwd, branch, title; prompt text only with `--prompts`);
+- **recently worked**: sessions from the agents' own local stores (Claude
+  Code, Codex, OpenCode, Gemini CLI, Pi: cwd, branch, title; prompt text only
+  with `--prompts`). Other agents (Copilot, Cursor, Amp, Goose, …) are found
+  while they run, through Herdr, tmux or the process list; `--agent-name` adds
+  any CLI name;
 - **intent and forge**: `dev` tasks, td issues, your GitHub PRs and CI.
 
 Each row gets a provisional hint (`local-work`, `pr-open`, `agent-busy`,

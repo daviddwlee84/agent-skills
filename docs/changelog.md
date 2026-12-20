@@ -11,7 +11,8 @@ file curates the milestones.
   (not cached refs) and protecting local-only commits. Inspired by tstack's
   `catch-up`, but saying "catch up" never authorises a rebase, push or closure.
   A sweep mode (`scripts/sweep.py`) inventories open and recent agent sessions
-  (Herdr, tmux, zellij, processes, Claude Code/Codex stores), worktrees,
+  (any agent CLI via Herdr, tmux, zellij or processes; Claude Code, Codex,
+  OpenCode, Gemini CLI and Pi stores), worktrees,
   `dev`/td tasks and PRs into provisional hints before per-task checks.
 
 - New `private-context-hub` skill: a schema-validated JSON catalog (entities,

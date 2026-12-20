@@ -26,7 +26,7 @@
 開了一堆 agent pane 沒關，或一覺醒來忘了做到哪？問「我剛剛在做什麼？」。`scripts/sweep.py`（只用標準函式庫、唯讀）列出每個 checkout 以及指向它的東西：
 
 - **正開著的**：Herdr agent、正在跑 agent 的 tmux pane、zellij session 名稱、任何 terminal 裡的 agent CLI process；
-- **最近做過的**：Claude Code 與 Codex 自己本機存的 session（cwd、branch、標題；prompt 內容只在加 `--prompts` 時讀）；
+- **最近做過的**：各 agent 自己本機存的 session（Claude Code、Codex、OpenCode、Gemini CLI、Pi：cwd、branch、標題；prompt 內容只在加 `--prompts` 時讀）。其他 agent（Copilot、Cursor、Amp、Goose 等）在執行中時經由 Herdr、tmux 或 process 清單找到；`--agent-name` 可加任何 CLI 名稱；
 - **意圖與 forge**：`dev` 任務、td issue、你的 GitHub PR 與 CI。
 
 每列有暫定提示（`local-work`、`pr-open`、`agent-busy`、`likely-done`、`stale`）。agent 只對你可能要接著做的列跑單一任務檢查，每列回一行，再列出可以關掉的閒置 session。每個來源都是選配，輸出會說明找到哪些。

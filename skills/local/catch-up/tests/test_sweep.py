@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import sqlite3
+import sys
 import subprocess
 import tempfile
 import textwrap
@@ -30,9 +32,11 @@ class SweepTests(unittest.TestCase):
             path.mkdir()
         tools = base / "tools"
         tools.mkdir()
-        (tools / "git").symlink_to(GIT)  # git only: other CLIs in its directory (gh, tmux) stay hidden
+        # Only these tools are visible: runners ship gh/tmux in /usr/bin, which must stay hidden.
+        for name in ("git", "cat", "sh"):
+            (tools / name).symlink_to(shutil.which(name) or f"/bin/{name}")
         self.env = {
-            "PATH": f"{self.bin}{os.pathsep}{tools}{os.pathsep}/usr/bin{os.pathsep}/bin",
+            "PATH": f"{self.bin}{os.pathsep}{tools}",
             "HOME": str(self.home),
             "GIT_CONFIG_GLOBAL": os.devnull,
             "GIT_CONFIG_NOSYSTEM": "1",
@@ -76,7 +80,7 @@ class SweepTests(unittest.TestCase):
 
     def sweep(self, *args: str) -> dict:
         done = subprocess.run(
-            ["python3", str(SCRIPT), "--root", str(self.root), "--json", "--skip", "proc", *args],
+            [sys.executable, str(SCRIPT), "--root", str(self.root), "--json", "--skip", "proc", *args],
             capture_output=True, text=True, env=self.env, timeout=120,
         )
         self.assertEqual(done.returncode, 0, done.stderr)
@@ -128,8 +132,9 @@ class SweepTests(unittest.TestCase):
         (project / "s1.jsonl").write_text("\n".join(json.dumps(l) for l in lines) + "\n")
         codex = self.home / ".codex" / "sessions" / "2026" / "01" / "02"
         codex.mkdir(parents=True)
-        (codex / "rollout-a.jsonl").write_text(json.dumps(
-            {"type": "session_meta", "payload": {"id": "c1", "cwd": str(self.done), "git": {"branch": "chore/done"}}}) + "\n")
+        (codex / "rollout-a.jsonl").write_text(json.dumps(  # real session_meta lines carry ~20 KB of instructions
+            {"type": "session_meta", "payload": {"id": "c1", "cwd": str(self.done), "git": {"branch": "chore/done"},
+                                                 "instructions": "x" * 40000}}) + "\n")
         report = self.sweep("--all")
         sessions = self.row(report, self.feature)["sessions"]
         self.assertEqual(sessions[0]["title"], "fix-x")
@@ -138,6 +143,39 @@ class SweepTests(unittest.TestCase):
         self.assertEqual(self.row(report, self.done)["sessions"][0]["agent"], "codex")
         with_prompts = self.sweep("--all", "--prompts")
         self.assertEqual(self.row(with_prompts, self.feature)["sessions"][0]["last_prompt"], "secret plan text")
+
+    def test_keyed_and_database_stores(self):
+        import hashlib
+        gemini = self.home / ".gemini" / "tmp" / hashlib.sha256(str(self.feature.resolve()).encode()).hexdigest() / "chats"
+        gemini.mkdir(parents=True)
+        (gemini / "session-1.json").write_text("{}")
+        encoded = "--" + str(self.done.resolve()).strip("/").replace("/", "-") + "--"
+        pi = self.home / ".pi" / "agent" / "sessions" / encoded
+        pi.mkdir(parents=True)
+        (pi / "s.jsonl").write_text("{}\n")
+        db_dir = self.home / ".local" / "share" / "opencode"
+        db_dir.mkdir(parents=True)
+        db = sqlite3.connect(db_dir / "opencode.db")
+        db.execute("create table session (id text, parent_id text, directory text, title text, time_updated integer)")
+        import time
+        db.execute("insert into session values ('o1', null, ?, 'Fix login', ?)", (str(self.repo), int(time.time() * 1000)))
+        db.commit()
+        db.close()
+        report = self.sweep("--all")
+        self.assertIn("opencode", report["sources"]["history"])
+        self.assertEqual(report["sources"]["history_keyed"], "ok (gemini, pi)")
+        self.assertEqual([s["agent"] for s in self.row(report, self.feature)["sessions"]], ["gemini"])
+        self.assertEqual([s["agent"] for s in self.row(report, self.done)["sessions"]], ["pi"])
+        self.assertEqual(self.row(report, self.repo)["sessions"][0]["title"], "Fix login")
+        self.assertEqual(report["sessions_outside_git"], [])
+
+    def test_agent_name_from_command_line(self):
+        sys.path.insert(0, str(SCRIPT.parent))
+        import sweep
+        self.assertEqual(sweep.agent_name("/opt/bin/claude --resume"), "claude")
+        self.assertEqual(sweep.agent_name("node /usr/lib/node_modules/@google/gemini-cli/dist/gemini.js"), "gemini")
+        self.assertIsNone(sweep.agent_name("node server.js"))
+        self.assertIsNone(sweep.agent_name("zsh"))
 
     def test_merged_pr_with_deleted_branch_is_not_local_work(self):
         sh(GIT, "push", "-q", "origin", "feat/x", cwd=self.feature)

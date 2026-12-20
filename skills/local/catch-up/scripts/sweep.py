@@ -224,7 +224,11 @@ def github_prs(slugs: set[str], limit: int) -> tuple[str, dict[tuple[str, str], 
     return "ok", prs
 
 
-AGENT_COMMANDS = {"claude", "codex", "opencode", "gemini", "copilot", "cursor-agent", "pi", "omp", "grok", "aider"}
+# Agent CLIs recognised by executable or script name; extend with --agent-name.
+AGENT_COMMANDS = {
+    "claude", "codex", "opencode", "gemini", "copilot", "cursor-agent", "pi", "omp", "grok", "aider",
+    "amp", "crush", "qwen", "kimi", "goose", "droid", "kiro-cli", "auggie", "cline", "cn", "antigravity",
+}
 
 
 def tmux_panes() -> tuple[str, list[dict]]:
@@ -253,16 +257,29 @@ def zellij_sessions() -> tuple[str, list[str]]:
     return "ok", [line.split()[0] for line in out.splitlines() if line.strip()]
 
 
+LAUNCHERS = {"node", "bun", "deno", "python", "python3"}
+
+
+def agent_name(args: str) -> str | None:
+    """Agent CLI name from a command line; for node/bun/python launchers, the script that follows."""
+    words = args.split()
+    names = [Path(w).name.removesuffix(".js").removesuffix(".mjs").removesuffix(".py") for w in words[:2]]
+    if not names:
+        return None
+    name = names[1] if names[0] in LAUNCHERS and len(names) > 1 else names[0]
+    return name if name in AGENT_COMMANDS else None
+
+
 def agent_processes() -> tuple[str, list[dict]]:
     """Agent CLIs running in any terminal (with or without a multiplexer), by process name."""
-    code, out = run(["ps", "-axo", "pid=,comm="], timeout=10)
+    code, out = run(["ps", "-axo", "pid=,args="], timeout=10)
     if code != 0:
         return "error", []
     found = []
     for line in out.splitlines():
-        pid, _, comm = line.strip().partition(" ")
-        name = Path(comm.strip()).name
-        if name not in AGENT_COMMANDS:
+        pid, _, args = line.strip().partition(" ")
+        name = agent_name(args)
+        if not name:
             continue
         cwd = None
         proc = Path(f"/proc/{pid}/cwd")
@@ -302,11 +319,16 @@ def recent_files(base: Path, pattern: str, days: float, now: float) -> list[Path
     return out
 
 
-def agent_history(days: float, now: float, prompts: bool) -> tuple[str, list[dict]]:
-    """Recent Claude Code and Codex sessions from their own local stores (metadata only by default)."""
+def _days(now: float, mtime: float) -> float:
+    return round((now - mtime) / 86400, 1)
+
+
+def history_claude(days: float, now: float, prompts: bool, checkouts: list[str]) -> list[dict] | None:
+    base = Path(os.environ.get("CLAUDE_CONFIG_DIR", Path.home() / ".claude")) / "projects"
+    if not base.is_dir():
+        return None
     sessions = []
-    claude = Path(os.environ.get("CLAUDE_CONFIG_DIR", Path.home() / ".claude")) / "projects"
-    for path in recent_files(claude, "*/*.jsonl", days, now):
+    for path in recent_files(base, "*/*.jsonl", days, now):
         head, tail = read_edges(path)
         info: dict = {"agent": "claude", "session": path.stem}
         for line in head + tail:
@@ -320,11 +342,19 @@ def agent_history(days: float, now: float, prompts: bool) -> tuple[str, list[dic
             if prompts and record.get("lastPrompt"):
                 info["last_prompt"] = str(record["lastPrompt"])[:120]
         if info.get("cwd"):
-            sessions.append(info | {"updated_days": round((now - path.stat().st_mtime) / 86400, 1)})
-    codex = Path(os.environ.get("CODEX_HOME", Path.home() / ".codex")) / "sessions"
-    for path in recent_files(codex, "*/*/*/*.jsonl", days, now):
-        head, _ = read_edges(path, 16384)
-        for line in head[:5]:
+            sessions.append(info | {"updated_days": _days(now, path.stat().st_mtime)})
+    return sessions
+
+
+def history_codex(days: float, now: float, prompts: bool, checkouts: list[str]) -> list[dict] | None:
+    base = Path(os.environ.get("CODEX_HOME", Path.home() / ".codex")) / "sessions"
+    if not base.is_dir():
+        return None
+    sessions = []
+    for path in recent_files(base, "*/*/*/*.jsonl", days, now):
+        with path.open("rb") as stream:  # session_meta is the first line and can exceed tens of KB
+            head = [stream.readline(4 << 20).decode("utf-8", "ignore") for _ in range(3)]
+        for line in head:
             try:
                 record = json.loads(line)
             except ValueError:
@@ -333,12 +363,89 @@ def agent_history(days: float, now: float, prompts: bool) -> tuple[str, list[dic
                 payload = record.get("payload", {})
                 git_info = payload.get("git") or {}
                 sessions.append({"agent": "codex", "session": payload.get("id") or path.stem, "cwd": payload.get("cwd"),
-                                 "branch": git_info.get("branch"),
-                                 "updated_days": round((now - path.stat().st_mtime) / 86400, 1)})
+                                 "branch": git_info.get("branch"), "updated_days": _days(now, path.stat().st_mtime)})
                 break
-    if not claude.is_dir() and not codex.is_dir():
-        return "missing", []
-    return "ok", sessions
+    return sessions
+
+
+def history_opencode(days: float, now: float, prompts: bool, checkouts: list[str]) -> list[dict] | None:
+    base = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share")) / "opencode" / "opencode.db"
+    if not base.is_file():
+        return None
+    import sqlite3
+
+    try:
+        db = sqlite3.connect(f"file:{base}?mode=ro", uri=True, timeout=2)
+        rows = db.execute(
+            "select id, directory, title, time_updated from session where time_updated >= ? and parent_id is null",
+            (int((now - days * 86400) * 1000),),
+        ).fetchall()
+        db.close()
+    except sqlite3.Error:
+        return []
+    return [{"agent": "opencode", "session": sid, "cwd": cwd, "title": title,
+             "updated_days": _days(now, updated / 1000)} for sid, cwd, title, updated in rows if cwd]
+
+
+def _path_keys(checkouts: list[str]) -> list[str]:
+    """Checkouts plus their parents: an agent may have been started one level up."""
+    keys = set()
+    for path in checkouts:
+        current = Path(path)
+        for _ in range(3):
+            keys.add(str(current))
+            current = current.parent
+    return sorted(keys)
+
+
+def history_gemini(days: float, now: float, prompts: bool, checkouts: list[str]) -> list[dict] | None:
+    """Gemini CLI keys project dirs by sha256(cwd): match by hashing known checkouts."""
+    import hashlib
+
+    base = Path.home() / ".gemini" / "tmp"
+    if not base.is_dir():
+        return None
+    by_hash = {hashlib.sha256(p.encode()).hexdigest(): p for p in _path_keys(checkouts)}
+    sessions = []
+    for chat in recent_files(base, "*/chats/*.json", days, now):
+        cwd = by_hash.get(chat.parent.parent.name)
+        if cwd:
+            sessions.append({"agent": "gemini", "session": chat.stem, "cwd": cwd,
+                             "updated_days": _days(now, chat.stat().st_mtime)})
+    return sessions
+
+
+def history_pi(days: float, now: float, prompts: bool, checkouts: list[str]) -> list[dict] | None:
+    """Pi keys session dirs by '--' + path with '/' as '-' + '--': match by encoding known checkouts."""
+    base = Path(os.environ.get("PI_CODING_AGENT_DIR", Path.home() / ".pi" / "agent")) / "sessions"
+    if not base.is_dir():
+        return None
+    by_key = {"--" + p.strip("/").replace("/", "-") + "--": p for p in _path_keys(checkouts)}
+    sessions = []
+    for path in recent_files(base, "*/*.jsonl", days, now):
+        cwd = by_key.get(path.parent.name)
+        if cwd:
+            sessions.append({"agent": "pi", "session": path.stem, "cwd": cwd,
+                             "updated_days": _days(now, path.stat().st_mtime)})
+    return sessions
+
+
+# Stores whose sessions record their own cwd, then stores keyed by an encoding of it.
+HISTORY_DIRECT = {"claude": history_claude, "codex": history_codex, "opencode": history_opencode}
+HISTORY_KEYED = {"gemini": history_gemini, "pi": history_pi}
+
+
+def agent_history(adapters: dict, days: float, now: float, prompts: bool, checkouts: list[str]) -> tuple[str, list[dict]]:
+    found, sessions = [], []
+    for name, adapter in adapters.items():
+        try:
+            result = adapter(days, now, prompts, checkouts)
+        except (OSError, ValueError):
+            result = []
+        if result is not None:
+            found.append(name)
+            sessions.extend(result)
+    return ("ok (" + ", ".join(found) + ")") if found else "missing", sessions
 
 
 # -------------------------------------------------------------------- hints
@@ -399,7 +506,7 @@ def collect(args: argparse.Namespace) -> dict:
         seen = {(a.get("agent"), a.get("cwd")) for a in agents}
         agents += [a for a in found if (a["agent"], a["cwd"]) not in seen]
     if "history" not in args.skip:
-        sources["history"], history = agent_history(args.history_days, now, args.prompts)
+        sources["history"], history = agent_history(HISTORY_DIRECT, args.history_days, now, args.prompts, [])
     if "dev" not in args.skip:
         sources["dev"], tasks = dev_tasks()
     for agent in agents:
@@ -408,6 +515,13 @@ def collect(args: argparse.Namespace) -> dict:
         item["checkout"] = add(item.get("cwd"), "history")
     for task in tasks:
         task["checkout_resolved"] = add(task["checkout"], "dev") if task.get("checkout_exists", True) else None
+    if "history" not in args.skip:
+        status, keyed = agent_history(HISTORY_KEYED, args.history_days, now, args.prompts, list(checkouts))
+        if status != "missing":
+            sources["history_keyed"] = status
+        for item in keyed:
+            item["checkout"] = add(item["cwd"], "history")
+        history += keyed
 
     rows = []
     for path, meta in sorted(checkouts.items()):
@@ -417,6 +531,7 @@ def collect(args: argparse.Namespace) -> dict:
         row["sessions"] = sorted((h for h in history if h.get("checkout") == path), key=lambda h: h["updated_days"])
         rows.append(row)
     orphan_tasks = [t for t in tasks if not t.get("checkout_resolved")]
+    sessions_outside = sorted((h for h in history if not h.get("checkout")), key=lambda h: h["updated_days"])
     homeless_agents = [a for a in agents if not a.get("checkout")]
 
     if "td" not in args.skip:
@@ -444,6 +559,7 @@ def collect(args: argparse.Namespace) -> dict:
         "tasks_without_checkout": orphan_tasks,
         "agents_outside_git": homeless_agents,
         "zellij_sessions": zellij,
+        "sessions_outside_git": sessions_outside,
     }
 
 
@@ -488,6 +604,13 @@ def text(report: dict) -> str:
         lines.append(f"[{','.join(row['hints'])}] {short(row['path'])} ({row.get('branch') or 'detached'}) " + "; ".join(bits))
     for task in report["tasks_without_checkout"]:
         lines.append(f"[task-no-checkout] dev {task['id']} {task['state']}")
+    if report["sessions_outside_git"]:
+        per: dict[str, int] = {}
+        for item in report["sessions_outside_git"]:
+            per[item["agent"]] = per.get(item["agent"], 0) + 1
+        newest = report["sessions_outside_git"][0]
+        lines.append(f"[sessions-outside-git] {', '.join(f'{a}×{n}' for a, n in sorted(per.items()))}; newest {newest['agent']} "
+                     f"{newest['updated_days']:g}d in {short(newest.get('cwd') or '?')}")
     if report["zellij_sessions"]:
         lines.append(f"[zellij] sessions (pane cwd not exposed): {', '.join(report['zellij_sessions'])}")
     for agent in report["agents_outside_git"]:
@@ -506,8 +629,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--pr-limit", type=int, default=50, help="PRs per repository to read (default 50)")
     parser.add_argument("--all", action="store_true", help="include idle checkouts with no agent or task")
     parser.add_argument("--json", action="store_true")
+    parser.add_argument("--agent-name", action="append", default=[], help="extra agent CLI name to detect in processes and tmux panes")
     args = parser.parse_args(argv)
     args.root = args.root or [Path.cwd()]
+    AGENT_COMMANDS.update(args.agent_name)
     if not shutil.which("git"):
         print("git is required", file=sys.stderr)
         return 2

@@ -1,6 +1,6 @@
 ---
 name: catch-up
-description: 'Decide whether paused coding work still needs doing, read-only. One task: returning to a thread, issue or PR with “catch up”, “catch me up”, “is this PR still needed?”, “這個 PR 還需要做嗎”, “上次這件事做到哪了”; check the original goal against the current base and report one next step. Sweep: “what was I doing”, “catch me up on everything”, “which sessions are still open”, “早上醒來忘了做到哪”, “掃一下所有 session”; inventory open agent sessions (Herdr, tmux, zellij, agent processes, Claude Code/Codex history), worktrees, dev/td tasks and PRs, then triage. Not for team change summaries or syncing a branch.'
+description: 'Decide whether paused coding work still needs doing, read-only. One task: returning to a thread, issue or PR with “catch up”, “catch me up”, “is this PR still needed?”, “這個 PR 還需要做嗎”, “上次這件事做到哪了”; check the original goal against the current base and report one next step. Sweep: “what was I doing”, “catch me up on everything”, “which sessions are still open”, “早上醒來忘了做到哪”, “掃一下所有 session”; inventory open agent sessions of any agent CLI (Herdr, tmux, zellij, processes) and local session history (Claude Code, Codex, OpenCode, Gemini CLI, Pi), worktrees, dev/td tasks and PRs, then triage. Not for team change summaries or syncing a branch.'
 ---
 
 # Catch up
@@ -80,8 +80,9 @@ For "what was I doing / catch me up on everything". Same read-only rules.
 1. **Inventory.** Run `python3 <skill-dir>/scripts/sweep.py --root <dir> [--root <dir>]`
    (add `--json` to parse it). It lists checkouts under the roots plus
    whatever is installed: open sessions (Herdr agents, tmux panes running an
-   agent, zellij session names, agent CLI processes in any terminal), recent
-   Claude Code / Codex sessions from their local stores (metadata only;
+   agent, zellij session names, agent CLI processes of any agent in any
+   terminal), recent sessions from local agent stores (Claude Code, Codex,
+   OpenCode, Gemini CLI, Pi; metadata only;
    `--prompts` adds each last prompt only if the user asks), `dev` tasks,
    td issues and the user's GitHub PRs. Missing sources are reported, not errors.
    It never fetches, so remote-tracking state is as of the last fetch.
