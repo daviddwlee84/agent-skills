@@ -10,6 +10,9 @@ file curates the milestones.
   on whether one paused task still needs work, checked against the live base
   (not cached refs) and protecting local-only commits. Inspired by tstack's
   `catch-up`, but saying "catch up" never authorises a rebase, push or closure.
+  A sweep mode (`scripts/sweep.py`) inventories open and recent agent sessions
+  (Herdr, tmux, zellij, processes, Claude Code/Codex stores), worktrees,
+  `dev`/td tasks and PRs into provisional hints before per-task checks.
 
 - New `private-context-hub` skill: a schema-validated JSON catalog (entities,
   relations, dated observations, evidence) for private, long-running team

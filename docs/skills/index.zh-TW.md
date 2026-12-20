@@ -21,7 +21,7 @@
 
 | Skill | 一行描述 | 詳細頁面 |
 |---|---|---|
-| [`catch-up`](catch-up.md) | 比對原始需求和最新 base，判斷一件擱置的任務是否還需要做，不修改 repo 或 PR | [docs](catch-up.md) |
+| [`catch-up`](catch-up.md) | 比對原始需求和最新 base，判斷一件擱置的任務是否還需要做，或一次掃過所有開著的 agent session、worktree 與 PR，找回做到哪；唯讀 | [docs](catch-up.md) |
 | [`project-knowledge-harness`](project-knowledge-harness.md) | TODO + backlog + pitfalls 結構，附帶 validator/init/promote 工具組 | [docs](project-knowledge-harness.md) |
 | [`quantatitive-factor-researcher`](quantatitive-factor-researcher.md) | 給 Python 策略開發用的量化因子研究 persona | [docs](quantatitive-factor-researcher.md) |
 | [`vectorbt`](vectorbt.md) | OSS／PRO library 開發、XDG 文件同步與可選 MCP | [docs](vectorbt.md) |

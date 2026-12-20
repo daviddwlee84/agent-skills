@@ -23,12 +23,39 @@ what to verify. A closed PR or a similar title alone cannot settle the question.
 
 ## Scope and cost
 
-- One task per request. Use a Git history review for “what changed since Monday?”
-  and a separate Git workflow to update your branch.
+- One task per request by default; say “catch me up on everything” for a sweep
+  (below). Use a Git history review for “what changed since Monday?” and a
+  separate Git workflow to update your branch.
 - Expect local Git reads and a few remote queries for the target SHA, PRs,
   checks and relevant files. Offline, cached refs cannot prove the live state.
 - No fetch, edits, test runs, comments, closures or cleanup. The skill recommends
   an action but never takes it. No companion skill or background service is required.
+
+## Sweep: many sessions at once
+
+Left a dozen agent panes open, or forgot overnight where things stood? Ask
+“what was I doing?”. `scripts/sweep.py` (stdlib, read-only) lists every
+checkout with what points at it:
+
+- **open now**: Herdr agents, tmux panes running an agent, zellij session
+  names, agent CLI processes in any terminal;
+- **recently worked**: Claude Code and Codex sessions from their own local
+  stores (cwd, branch, title; prompt text only with `--prompts`);
+- **intent and forge**: `dev` tasks, td issues, your GitHub PRs and CI.
+
+Each row gets a provisional hint (`local-work`, `pr-open`, `agent-busy`,
+`likely-done`, `stale`). The agent then runs the one-task check only on rows
+you are likely to resume and reports one line each, plus the idle sessions you
+could close. Every source is optional; it reports which ones it found.
+
+```text
+[local-work] ~/code/app-feature (feat/x) ahead 1; claude:working@herdr; 0.5d
+[pr-open] ~/code/api (fix/retry) PR #42 open ci=failing; 2 recent session(s), last codex 1d
+[likely-done] ~/code/app-done (chore/done) PR #40 merged ci=passing; branch deleted after merge; claude:idle@tmux
+```
+
+The sweep is safe to schedule (cron, launchd, Herdr automations); see
+`references/sweep.md`.
 
 ## How this differs from Theo's version
 

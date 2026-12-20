@@ -14,7 +14,9 @@
 - 新增 `catch-up` skill（`01-project-memory`）：唯讀、四行的摘要，判斷一件擱置的
   任務是否還需要做；比對的是遠端當下的 base（不是快取的 refs），並提醒保留本機獨有
   的 commit。受 tstack 的 `catch-up` 啟發，但說「catch up」不代表授權 rebase、
-  push 或關單。
+  push 或關單。sweep 模式（`scripts/sweep.py`）先盤點開著與最近的 agent session
+  （Herdr、tmux、zellij、process、Claude Code／Codex 紀錄）、worktree、`dev`／td
+  任務與 PR，給出暫定提示，再逐件檢查。
 
 - 新增 `private-context-hub` skill：給 private、長期團隊 repo 的 schema 驗證
   JSON catalog（entity、relation、有日期的 observation、evidence），附
