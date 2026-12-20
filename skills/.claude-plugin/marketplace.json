@@ -24,7 +24,7 @@
     },
     {
       "name": "01-project-memory",
-      "description": "Project memory (TODO/backlog/pitfalls), research-experiment memory (ledger/roadmap/reports), and agent-history hygiene with staged commit provenance",
+      "description": "Read-only task catch-up, project memory (TODO/backlog/pitfalls), research-experiment memory (ledger/roadmap/reports), and agent-history hygiene with staged commit provenance",
       "category": "Workflow",
       "tags": ["project-memory", "experiment-memory", "todo", "hygiene", "specstory"],
       "source": "./",
@@ -32,7 +32,8 @@
       "skills": [
         "./local/project-knowledge-harness",
         "./local/experiment-knowledge-harness",
-        "./local/agent-history-hygiene"
+        "./local/agent-history-hygiene",
+        "./local/catch-up"
       ]
     },
     {

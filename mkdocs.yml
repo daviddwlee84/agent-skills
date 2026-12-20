@@ -113,6 +113,7 @@ nav:
   - Skills:
       - Overview: skills/index.md
       - Local:
+          - catch-up: skills/catch-up.md
           - project-knowledge-harness: skills/project-knowledge-harness.md
           - quantatitive-factor-researcher: skills/quantatitive-factor-researcher.md
           - vectorbt: skills/vectorbt.md
