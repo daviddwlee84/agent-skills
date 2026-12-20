@@ -18,6 +18,7 @@ Custom-authored, curated to this repo's conventions (see
 
 | Skill | One-line | Detailed page |
 |---|---|---|
+| [`catch-up`](catch-up.md) | Check whether one paused task still needs work, without modifying the repo or PR | [docs](catch-up.md) |
 | [`project-knowledge-harness`](project-knowledge-harness.md) | Local-first, offline project memory: TODO + backlog + pitfalls structure with a bundled validator/init/promote toolkit | [docs](project-knowledge-harness.md) |
 | [`quantatitive-factor-researcher`](quantatitive-factor-researcher.md) | Quantitative factor research persona for Python-based strategy work | [docs](quantatitive-factor-researcher.md) |
 | [`vectorbt`](vectorbt.md) | OSS/PRO library development, XDG documentation synchronization, and optional MCP | [docs](vectorbt.md) |

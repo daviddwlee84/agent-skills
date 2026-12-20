@@ -81,6 +81,7 @@ The `quantitative-finance` marketplace group contains `quantatitive-factor-resea
 `vectorbt`, and `nautilus-trader`; MLflow, DVC, and batch notebooks remain in `04-ml-workflow`.
 
 - **`skills/local/`** — custom-authored skills.
+  - [`catch-up`](skills/local/catch-up/) — Check whether a paused task still needs work against the current base. Get a read-only, four-line briefing with one next step. ([docs](https://daviddwlee84.github.io/agent-skills/skills/catch-up/))
   - [`project-knowledge-harness`](skills/local/project-knowledge-harness/) — TODO + backlog + pitfalls structure with init / kanban / promote / add-todo / sweep-inbox toolkit. ([docs](https://daviddwlee84.github.io/agent-skills/skills/project-knowledge-harness/))
   - [`quantatitive-factor-researcher`](skills/local/quantatitive-factor-researcher/) — Python quant-research persona. ([docs](https://daviddwlee84.github.io/agent-skills/skills/quantatitive-factor-researcher/))
   - [`vectorbt`](skills/local/vectorbt/) — OSS/PRO library development, XDG documentation sync, migration guidance, and optional official MCP setup. ([docs](https://daviddwlee84.github.io/agent-skills/skills/vectorbt/))
