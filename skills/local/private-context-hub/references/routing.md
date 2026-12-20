@@ -5,6 +5,7 @@
 | Scale | Typical shape | Use |
 |---|---|---|
 | Solo, weeks | one repo, one machine | `project-knowledge-harness` only |
+| Multi-repo tooling, no shared ops context | a superproject of tools/libraries; facts live in each repo | `superproject-workspace` only |
 | Solo, months, several machines | a few repos and boxes | + this hub for machines and decisions |
 | Team, months to a year | repos, machines, chat, meetings, tracker | hub + companions below |
 | Organisation | many teams, vendor work graph | one hub per team or product; link hubs, do not merge them |

@@ -36,6 +36,8 @@ It works on its own: everything it needs is in `scripts/` and `assets/`.
 ## When NOT to use
 
 - A solo or short project: `project-knowledge-harness` (TODO/backlog/pitfalls) is enough.
+- A multi-repo workspace of tools or libraries whose facts live in each repo
+  (no machines, deployments, meetings or decisions to track): `superproject-workspace` alone.
 - A **public** repository. The hub records people's roles, machines and
   decisions; it belongs in a private repo. `scripts/check_private.py` refuses public ones.
 - Live inventory or monitoring. The catalog records what was seen and when; it is
