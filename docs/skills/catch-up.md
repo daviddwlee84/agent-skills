@@ -38,3 +38,6 @@ Like [the original in tstack](https://github.com/t3dotgg/tstack/blob/main/skills
 it checks whether API or design changes have invalidated the old approach,
 even when the diff would apply cleanly. Unlike the original, saying “catch up”
 never authorizes a rebase, push or closure. You decide what happens next.
+
+Install one or the other, not both: they share the name `catch-up` and the
+same trigger phrases, so an agent with both cannot tell which one you meant.

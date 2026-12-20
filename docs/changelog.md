@@ -6,6 +6,11 @@ file curates the milestones.
 
 ## Unreleased
 
+- New `catch-up` skill in `01-project-memory`: a read-only, four-line briefing
+  on whether one paused task still needs work, checked against the live base
+  (not cached refs) and protecting local-only commits. Inspired by tstack's
+  `catch-up`, but saying "catch up" never authorises a rebase, push or closure.
+
 - New `private-context-hub` skill: a schema-validated JSON catalog (entities,
   relations, dated observations, evidence) for private, long-running team
   repos, with `context_catalog.py` (`init`/`search`/`show`/`validate`/`stats`/

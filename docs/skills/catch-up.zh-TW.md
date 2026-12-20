@@ -24,3 +24,5 @@
 ## 和 Theo 原版的差異
 
 `01-project-memory` 群組中的 `catch-up` 是受 [Theo 的示範](https://www.youtube.com/watch?v=oOSVfJ3PUIs&t=574)啟發的獨立實作。和 [tstack 原版](https://github.com/t3dotgg/tstack/blob/main/skills/catch-up/SKILL.md)一樣，即使套用 diff 不會衝突，也會檢查 API 或設計變更是否已讓舊做法失效。不同的是，說「catch up」並不授權這個版本執行 rebase、push 或關單，下一步由你決定。
+
+兩者擇一安裝：它們同名 `catch-up`、觸發詞也相同，同時安裝時 agent 無法判斷你要用哪一個。
