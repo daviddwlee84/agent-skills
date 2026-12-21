@@ -96,8 +96,8 @@ skills:
       path: skills/react-best-practices
       branch: main
     last_sync:
-      date: "2026-10-26T08:38:31Z"
-      commit: "d579a556afb28d5cbdd1c50df84d96929b5aaa8a"
+      date: "2026-12-21T10:13:44Z"
+      commit: "f044cedac79d405716a47702d22d707aed856ccf"
     series: fullstack-nextjs
   - name: vercel-storage
     upstream:
@@ -106,8 +106,8 @@ skills:
       path: skills/vercel-storage
       branch: main
     last_sync:
-      date: "2026-11-02T10:40:17Z"
-      commit: "67977fdf723174f4927dd5b9292a9d04c2a821ec"
+      date: "2026-12-21T10:13:45Z"
+      commit: "7563cff0d9ffe3fb048295c8c084fbadfd99054f"
     series: fullstack-nextjs
   - name: supabase
     upstream:
@@ -136,8 +136,8 @@ skills:
       path: skills/web-design-guidelines
       branch: main
     last_sync:
-      date: "2026-04-24T05:18:33Z"
-      commit: "ba46938889d4e58635362fb8f618e1178ac3ec46"
+      date: "2026-12-21T10:13:47Z"
+      commit: "53b6e3ddf96b3fa83af97b1783ed805b582ad3a7"
     series: fullstack-nextjs
   - name: frontend-design
     upstream:
@@ -176,8 +176,8 @@ skills:
       path: skills/engineering/tdd
       branch: main
     last_sync:
-      date: "2026-10-18T10:27:45Z"
-      commit: "3f599139104dfceabc7754eeb91319802f85e042"
+      date: "2026-12-21T10:13:50Z"
+      commit: "5bcbabacf49c8158152a05ce361e0b5b846dd888"
     series: engineering-fundamentals
   - name: diagnosing-bugs
     upstream:
@@ -227,8 +227,8 @@ skills:
       path: skills/engineering/to-tickets
       branch: main
     last_sync:
-      date: "2026-10-18T10:27:55Z"
-      commit: "9e2abf8611a345efbf779aacb171cff015bcdeb6"
+      date: "2026-12-21T10:13:52Z"
+      commit: "255351f0a1d3a3a1b6fcf87200c1110f5e8c5777"
     series: engineering-fundamentals
     # Upstream renamed skills/engineering/to-issues -> to-tickets in the 2026-07
     # mattpocock/skills reorg (tracer-bullet tickets). Kept as a record of the old name.
@@ -240,8 +240,8 @@ skills:
       path: skills/engineering/improve-codebase-architecture
       branch: main
     last_sync:
-      date: "2026-11-02T10:40:24Z"
-      commit: "7739eaed7f8f3915437a8def198a6d0d7206dbc7"
+      date: "2026-12-21T10:13:54Z"
+      commit: "257dd28df846e3efef340922a6053963467a3d1f"
     series: engineering-fundamentals
   - name: triage
     upstream:
@@ -260,8 +260,8 @@ skills:
       path: skills/engineering/prototype
       branch: main
     last_sync:
-      date: "2026-08-28T04:16:57Z"
-      commit: "321658273cb1d20b76026717d027d505790106d4"
+      date: "2026-12-21T10:13:56Z"
+      commit: "328fd0e646d0e2dc2dc3ed9cbee6d88bf99be9c7"
     series: engineering-fundamentals
   - name: gstack-openclaw-office-hours
     upstream:
@@ -280,8 +280,8 @@ skills:
       path: openclaw/skills/gstack-openclaw-ceo-review
       branch: main
     last_sync:
-      date: "2026-05-11T08:40:03Z"
-      commit: "1211b6b40becb684eaf29b0f30a650a8a9b222a5"
+      date: "2026-12-21T10:13:58Z"
+      commit: "e22938fe217e8f93fc5de0ad1d67467af4166b36"
     series: product-planning
   - name: gstack-openclaw-investigate
     upstream:
@@ -386,8 +386,8 @@ skills:
       path: skills/productivity/grilling
       branch: main
     last_sync:
-      date: "2026-11-02T10:40:36Z"
-      commit: "7739eaed7f8f3915437a8def198a6d0d7206dbc7"
+      date: "2026-12-21T10:14:03Z"
+      commit: "1fffdf0c54d934d4cde43044cdf7477ec5284dfd"
     series: engineering-fundamentals
   - name: domain-modeling
     upstream:
@@ -396,8 +396,8 @@ skills:
       path: skills/engineering/domain-modeling
       branch: main
     last_sync:
-      date: "2026-10-18T10:28:27Z"
-      commit: "d80fa0f4ebe0c5714af0adf8670336065233ecc6"
+      date: "2026-12-21T10:14:04Z"
+      commit: "de544d8daf3a6da0c6e55fee8b0c136bef0b1b8e"
     series: engineering-fundamentals
   - name: implement
     upstream:
@@ -406,8 +406,8 @@ skills:
       path: skills/engineering/implement
       branch: main
     last_sync:
-      date: "2026-10-18T10:28:31Z"
-      commit: "6d6a5b9072f47ee7ba1d972d8ce0ee98b7ed4394"
+      date: "2026-12-21T10:14:06Z"
+      commit: "830563b137a12139f022e76a3cdea95617620e44"
     series: engineering-fundamentals
   - name: code-review
     upstream:
@@ -416,8 +416,8 @@ skills:
       path: skills/engineering/code-review
       branch: main
     last_sync:
-      date: "2026-11-02T10:40:38Z"
-      commit: "7739eaed7f8f3915437a8def198a6d0d7206dbc7"
+      date: "2026-12-21T10:14:07Z"
+      commit: "665a2d04a818b88e57e5f535f958794134857c25"
     series: engineering-fundamentals
   - name: wayfinder
     upstream:
@@ -426,8 +426,8 @@ skills:
       path: skills/engineering/wayfinder
       branch: main
     last_sync:
-      date: "2026-11-02T10:40:39Z"
-      commit: "7739eaed7f8f3915437a8def198a6d0d7206dbc7"
+      date: "2026-12-21T10:14:08Z"
+      commit: "61703f8f71d668e40369940cc95e0d758d02e67b"
     series: engineering-fundamentals
   - name: codebase-design
     upstream:
@@ -458,8 +458,8 @@ skills:
       branch: main
     license_path: LICENSE
     last_sync:
-      date: "2026-09-18T06:08:50Z"
-      commit: "c1c8a8c1471069fb0e188eeaff69b8e8db6564a8"
+      date: "2026-12-21T10:14:39Z"
+      commit: "ff8913ca900023b4b50b7d0db54fb9c321d7d29f"
       license_sha: "6dbc9ecb3a5b9080e95b962869e8c7ab16cfdc20"
   - name: openui
     upstream:
@@ -468,5 +468,5 @@ skills:
       path: skills/openui
       branch: main
     last_sync:
-      date: "2026-10-18T10:30:48Z"
-      commit: "bcd93adc9185e333bc9a83b29f7d81d67ab1935f"
+      date: "2026-12-21T10:14:47Z"
+      commit: "d38cb4b9f7c7d9dad8d99b700b285a47cdcf5885"
